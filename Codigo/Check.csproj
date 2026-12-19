@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup>
+ <TargetFramework>net8.0-windows</TargetFramework><EnableWindowsTargeting>true</EnableWindowsTargeting>
+ <OutputType>Exe</OutputType><UseWPF>true</UseWPF>
+ <GenerateAssemblyInfo>false</GenerateAssemblyInfo><StartupObject>Tests</StartupObject>
+ <RuntimeIdentifier>win-x64</RuntimeIdentifier><RuntimeFrameworkVersion>8.0.34</RuntimeFrameworkVersion><SelfContained>true</SelfContained>
+ <PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+ <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><ApplicationIcon>ARKManager.ico</ApplicationIcon>
+ <ImplicitUsings>disable</ImplicitUsings><DebugType>none</DebugType>
+ <DefineConstants>$(DefineConstants);DESKTOP51</DefineConstants>
+</PropertyGroup>
+<ItemGroup>
+ <PackageReference Include="System.Drawing.Common" Version="8.0.15"/>
+ 
+ <EmbeddedResource Include="Ajustes.txt;ARKManager.ico"><LogicalName>%(Filename)%(Extension)</LogicalName></EmbeddedResource>
+ <Resource Include="Art/brand.ico"/>
+ <PackageReference Include="System.ServiceProcess.ServiceController" Version="8.0.1"/>
+</ItemGroup>
+</Project>

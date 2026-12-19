@@ -1,0 +1,117 @@
+Partida|S|ServerAdminPassword|secret||Clave de administrador para RCON y comandos|Permite administrar ASA por RCON. Usa una clave exclusiva.|Cambiarla exige que los demás clientes RCON la actualicen.
+Partida|S|AllowThirdPersonPlayer|bool|True|Permitir cámara en tercera persona|Puedes alternar entre primera y tercera persona.|Solo podrás usar las cámaras permitidas en primera persona.
+Partida|S|ShowMapPlayerLocation|bool|True|Mostrar al jugador en el mapa|El mapa señala dónde estás.|Tendrás que orientarte con el terreno y las coordenadas.
+Partida|S|ServerCrosshair|bool|True|Mostrar mira|Aparece una referencia en el centro de la pantalla.|Se oculta la mira del servidor.
+Partida|S|ShowFloatingDamageText|bool|False|Mostrar cifras de daño|Ves cuánto daño causa cada golpe.|Se ocultan las cifras flotantes sin cambiar el daño.
+Partida|S|AllowHitMarkers|bool|True|Mostrar indicadores de impacto|Se muestra una señal al acertar un golpe.|Se oculta la confirmación visual del impacto.
+Partida|S|ServerHardcore|bool|False|Muerte permanente del personaje|Al morir debes crear otro superviviente y pierdes su progreso.|Puedes reaparecer con el mismo personaje.
+Partida|G|bDisableFriendlyFire|bool|False|Desactivar daño aliado en PvP|Impide dañar a compañeros, criaturas y estructuras aliadas.|Permite daño aliado si las demás reglas lo admiten.
+Partida|G|bPvEDisableFriendlyFire|bool|False|Desactivar daño aliado en PvE|En PvE se evita el daño entre aliados.|En PvE vuelven a regir las demás reglas de daño aliado.
+Partida|G|bAllowUnlimitedRespecs|bool|False|Permitir reiniciar atributos sin límite|Permite volver a usar el tónico de reinicio sin esperar 24 h.|Se aplica el tiempo de espera normal del tónico.
+Partida|G|bShowCreativeMode|bool|False|Mostrar modo creativo a los administradores|Muestra a los administradores el acceso al modo creativo.|Oculta el acceso del menú sin revocar permisos.
+Partida|G|bUseSingleplayerSettings|bool|False|Aplicar ajustes de partida individual|Aplica ajustes de un jugador que pueden acelerar la crianza.|Se usan las tasas del servidor sin ese conjunto adicional.
+Partida|S|AllowFlyerCarryPvE|bool|False|Permitir transporte con voladores en PvE|Los voladores pueden transportar criaturas en PvE según la especie.|Se aplican las restricciones normales de transporte PvE.
+Partida|S|AdminLogging|bool|False|Registrar comandos de administración|Registra el uso de comandos de administrador.|Desactiva este registro adicional de comandos.
+Partida|S|ProximityChat|bool|False|Limitar chat a jugadores cercanos|El chat de proximidad limita el alcance de los mensajes.|El chat general puede llegar a jugadores lejanos.
+Partida|S|globalVoiceChat|bool|False|Permitir voz global|La voz se puede escuchar en todo el mapa.|La voz queda limitada por distancia y condiciones del juego.
+Partida|S|AutoSavePeriodMinutes|num|15.0|Minutos entre guardados del mundo|Pasan más minutos entre guardados. Hay más progreso en riesgo.|Se guarda más seguido y aumenta la actividad del disco.
+Mundo|S|DayCycleSpeedScale|num|1.0|Velocidad del ciclo completo|El ciclo completo avanza más rápido. Día y noche duran menos.|El ciclo se alarga y el tiempo del juego avanza más lento.
+Mundo|S|DayTimeSpeedScale|num|1.0|Velocidad del día (mayor = día más corto)|Acorta las horas de luz sin acelerar directamente la noche.|Alarga las horas de luz para explorar y construir.
+Mundo|S|NightTimeSpeedScale|num|1.0|Velocidad de la noche (mayor = noche más corta)|La noche termina antes. Con 2 dura aproximadamente la mitad.|La oscuridad se prolonga. Con 0,5 dura cerca del doble.
+Mundo|S|DifficultyOffset|num|1.0|Factor de dificultad del mapa (habitual 0 a 1)|Aumenta el nivel sin dificultad fija. ASA puede ignorar valores superiores a 1.|Reduce los niveles de las nuevas apariciones si la dificultad depende del mapa.
+Mundo|S|OverrideOfficialDifficulty|num|0.0|Dificultad fija (5 equivale a nivel 150 para fauna común con fracción 1)|Con 5, el máximo común ronda 150. Con 10, ronda 300. Tiene prioridad sobre el factor.|Reduce el máximo habitual. En 0 se usa la dificultad del mapa.
+Mundo|S|DisableWeatherFog|bool|False|Desactivar niebla|Quita la niebla meteorológica donde el mapa lo admite.|La niebla puede aparecer según el clima.
+Mundo|S|PreventDiseases|bool|False|Impedir enfermedades|Evita las enfermedades cubiertas por esta opción.|Los supervivientes pueden contraerlas de nuevo.
+Mundo|S|NonPermanentDiseases|bool|False|Curar enfermedades al reaparecer|Las enfermedades admitidas desaparecen al morir.|Pueden continuar después de reaparecer.
+Mundo|S|PreventOfflinePvP|bool|False|Proteger contra ataques al desconectarse|Protege las pertenencias de la tribu cuando todos se desconectan.|La tribu puede recibir ataques aunque nadie esté conectado.
+Mundo|S|PreventOfflinePvPInterval|num|0.0|Espera antes de activar la protección (segundos)|La protección tarda más en activarse al salir el último miembro.|Se activa antes, si la protección sin conexión está habilitada.
+Transferencias|S|noTributeDownloads|bool|False|Bloquear descargas desde el obelisco|Bloquea las descargas de tributos en los terminales.|Permite descargas sujetas a las restricciones individuales.
+Transferencias|S|PreventDownloadSurvivors|bool|False|Impedir descargar personajes|Impide traer personajes desde otros servidores.|Permite recibir supervivientes si el resto de reglas lo permite.
+Transferencias|S|PreventDownloadItems|bool|False|Impedir descargar objetos|Impide traer objetos desde otros servidores.|Permite recibir objetos compatibles con el mapa.
+Transferencias|S|PreventDownloadDinos|bool|False|Impedir descargar criaturas|Impide traer criaturas desde otros servidores.|Permite recibir criaturas compatibles con el mapa.
+Transferencias|S|PreventUploadSurvivors|bool|False|Impedir subir personajes|Impide enviar un superviviente a otro servidor.|Permite subir personajes si el servidor admite transferencias.
+Transferencias|S|PreventUploadItems|bool|False|Impedir subir objetos|Bloquea la salida de objetos desde este servidor.|Permite subir objetos compatibles para transferirlos.
+Transferencias|S|PreventUploadDinos|bool|False|Impedir subir criaturas|Bloquea la salida de criaturas desde este servidor.|Permite subir criaturas compatibles para transferirlas.
+Transferencias|S|CrossARKAllowForeignDinoDownloads|bool|False|Permitir criaturas de otros mapas|Permite recibir especies ajenas al mapa donde sea compatible.|Mantiene las restricciones del mapa sobre especies externas.
+Superviviente|S|XPMultiplier|num|1.0|Experiencia general|Ganas más XP en general. Con 2, la tasa base se duplica.|Necesitas más acciones para subir de nivel. Con 0,5 recibes la mitad.
+Superviviente|G|GenericXPMultiplier|num|1.0|Experiencia pasiva|Obtienes más XP con el paso del tiempo.|Reduces la progresión pasiva sin tocar la XP de fabricación.
+Superviviente|G|KillXPMultiplier|num|1.0|Experiencia por bajas|Derrotar criaturas u otros enemigos aporta más experiencia.|Los combates aportan menos XP.
+Superviviente|G|CraftXPMultiplier|num|1.0|Experiencia por fabricación|Cada objeto fabricado aporta más experiencia.|Fabricar el mismo objeto aporta menos XP.
+Superviviente|G|HarvestXPMultiplier|num|1.0|Experiencia por recolección|Obtienes más experiencia al recolectar recursos.|Obtienes menos XP al recolectar, con la misma cantidad de recursos.
+Superviviente|G|SpecialXPMultiplier|num|1.0|Experiencia de acciones especiales|Aumenta la XP de acciones clasificadas como especiales por ASA.|Esas acciones conceden menos experiencia.
+Superviviente|S|PlayerDamageMultiplier|num|1.0|Daño causado por jugadores|Los ataques de los supervivientes causan más daño.|Los supervivientes infligen menos daño por ataque.
+Superviviente|S|PlayerResistanceMultiplier|num|1.0|Daño recibido por jugadores (menor = más resistencia)|Recibes más daño. Con 2, un golpe base de 100 pasa a 200.|Resistes más. Con 0,5 ese golpe pasa a 50.
+Superviviente|S|PlayerCharacterFoodDrainMultiplier|num|1.0|Consumo de alimentos|El hambre aumenta antes y necesitas comer más a menudo.|La comida dura más y necesitas alimentarte menos.
+Superviviente|S|PlayerCharacterWaterDrainMultiplier|num|1.0|Consumo de agua|La hidratación baja más rápido y necesitas beber antes.|Puedes pasar más tiempo sin beber.
+Superviviente|S|PlayerCharacterStaminaDrainMultiplier|num|1.0|Consumo de resistencia|Correr y otras acciones te agotan antes.|Puedes mantener el esfuerzo durante más tiempo.
+Superviviente|S|PlayerCharacterHealthRecoveryMultiplier|num|1.0|Recuperación de salud|Recuperas vida más rápido cuando puedes regenerarla.|Las heridas tardan más en sanar.
+Superviviente|S|OxygenSwimSpeedStatMultiplier|num|1.0|Efecto del oxígeno en la velocidad al nadar|Invertir puntos en oxígeno mejora más la velocidad al nadar.|Cada punto de oxígeno aporta menos velocidad bajo el agua.
+Superviviente|G|bAllowSpeedLeveling|bool|False|Permitir invertir puntos en velocidad|Permite invertir puntos en velocidad cuando ASA lo admite.|Bloquea la subida manual de velocidad en los casos habituales.
+Superviviente|G|CraftingSkillBonusMultiplier|num|1.0|Bonificación de habilidad de fabricación|La habilidad de fabricación aporta una bonificación mayor.|La habilidad influye menos en el resultado de fabricación.
+Superviviente|G|CustomRecipeEffectivenessMultiplier|num|1.0|Efectividad de recetas personalizadas|Las recetas personalizadas producen efectos más intensos.|Los efectos de esas recetas son menores.
+Superviviente|G|CustomRecipeSkillMultiplier|num|1.0|Influencia de fabricación en recetas personalizadas|La habilidad del cocinero influye más en las recetas propias.|Las diferencias entre cocineros afectan menos al resultado.
+Criaturas|S|TamingSpeedMultiplier|num|1.0|Velocidad de domesticación|La domesticación avanza más por comida y suele terminar antes.|La criatura suele necesitar más comidas y más tiempo.
+Criaturas|S|DinoCountMultiplier|num|1.0|Densidad de criaturas salvajes|Se intenta mantener más fauna salvaje. Puede aumentar la carga.|Hay menos encuentros y suele disminuir el trabajo del servidor.
+Criaturas|S|DinoDamageMultiplier|num|1.0|Daño causado por criaturas salvajes|Los ataques de la fauna salvaje causan más daño.|Los encuentros con criaturas salvajes son menos peligrosos.
+Criaturas|S|DinoResistanceMultiplier|num|1.0|Daño recibido por criaturas salvajes|Las salvajes reciben más daño y caen antes.|Aguantan más golpes porque reciben menos daño.
+Criaturas|S|TamedDinoDamageMultiplier|num|1.0|Daño causado por domesticadas|Tus criaturas domesticadas infligen más daño por ataque.|Tus criaturas causan menos daño.
+Criaturas|S|TamedDinoResistanceMultiplier|num|1.0|Daño recibido por domesticadas|Tus domesticadas reciben más daño. Un valor de 2 lo duplica.|Tus domesticadas resisten más. Con 0,5 reciben la mitad.
+Criaturas|S|DinoCharacterFoodDrainMultiplier|num|1.0|Consumo general de comida|Las criaturas gastan antes sus reservas de alimento.|Necesitan comer con menor frecuencia.
+Criaturas|S|DinoCharacterHealthRecoveryMultiplier|num|1.0|Recuperación de vida|Las criaturas heridas se curan antes al regenerar vida.|Les toma más tiempo recuperar la salud.
+Criaturas|S|DinoCharacterStaminaDrainMultiplier|num|1.0|Consumo de resistencia|Las criaturas agotan antes su resistencia al moverse o actuar.|Pueden mantener el esfuerzo más tiempo.
+Criaturas|G|WildDinoCharacterFoodDrainMultiplier|num|1.0|Consumo de comida de salvajes|Las salvajes tienen hambre antes y pueden comer antes al domarlas.|Tardan más en tener hambre, lo que puede retrasar las comidas.
+Criaturas|G|TamedDinoCharacterFoodDrainMultiplier|num|1.0|Consumo de comida de domesticadas|Las domesticadas consumen antes el alimento del comedero.|Necesitan menos reposiciones de comida.
+Criaturas|G|WildDinoTorporDrainMultiplier|num|1.0|Pérdida de inconsciencia en salvajes|El letargo de la fauna salvaje baja más rápido y despierta antes.|La criatura permanece inconsciente más tiempo.
+Criaturas|G|TamedDinoTorporDrainMultiplier|num|1.0|Pérdida de inconsciencia en domesticadas|Las domesticadas pierden letargo antes y despiertan más rápido.|Su inconsciencia dura más.
+Criaturas|S|MaxTamedDinos|num|5000.0|Límite global de domesticadas|El servidor admite más criaturas domesticadas en total.|El límite se alcanza antes y puede frenar nuevas domesticaciones.
+Criaturas|S|MaxPersonalTamedDinos|int|0|Límite por tribu (0 sin límite específico)|Un límite positivo mayor permite más criaturas por tribu.|Un valor positivo menor restringe más. El 0 quita este límite.
+Criaturas|G|bAllowFlyerSpeedLeveling|bool|False|Permitir puntos de velocidad en voladores|Permite subir la velocidad de voladores compatibles.|Los voladores siguen con la restricción habitual de velocidad.
+Criaturas|S|DisableDinoDecayPvE|bool|False|Evitar abandono de criaturas en PvE|En PvE se evita el abandono automático por inactividad.|Las criaturas pueden quedar abandonadas al vencer el plazo.
+Criaturas|S|AllowRaidDinoFeeding|bool|False|Permitir alimentar a criaturas de asedio|Se puede alimentar a criaturas de asedio compatibles.|Se conserva la restricción habitual de alimentación.
+Crianza|G|EggHatchSpeedMultiplier|num|1.0|Velocidad de incubación|Los huevos eclosionan antes. Con 2 tardan cerca de la mitad.|La incubación dura más y requiere esperar más tiempo.
+Crianza|G|BabyMatureSpeedMultiplier|num|1.0|Velocidad de crecimiento|Las crías crecen antes y queda menos tiempo para la impronta.|La crianza se alarga y caben más cuidados.
+Crianza|G|MatingIntervalMultiplier|num|1.0|Espera entre apareamientos (menor = más frecuentes)|Aumenta la espera hasta que la hembra puede volver a aparearse.|La siguiente reproducción queda disponible antes.
+Crianza|G|MatingSpeedMultiplier|num|1.0|Velocidad de apareamiento|Una vez iniciado, el apareamiento termina más rápido.|Ambas criaturas necesitan permanecer juntas más tiempo.
+Crianza|G|BabyCuddleIntervalMultiplier|num|1.0|Tiempo entre cuidados de impronta|Hay más espera entre cuidados. Con 1, la base es de 8 horas.|Los cuidados llegan antes. Con 0,01 son unos 4 min 48 s.
+Crianza|G|BabyImprintAmountMultiplier|num|1.0|Cantidad de impronta por cuidado|Cada cuidado aporta más porcentaje, hasta un máximo de 100 %.|Cada cuidado aporta menos y podrías no completar la impronta.
+Crianza|G|BabyImprintingStatScaleMultiplier|num|1.0|Bonificación de atributos por impronta|La impronta mejora más los atributos compatibles de la criatura.|Se reduce el beneficio de atributos, sin cambiar el porcentaje ganado.
+Crianza|G|BabyFoodConsumptionSpeedMultiplier|num|1.0|Consumo de alimento de crías|La cría necesita comida más seguido. Vigila comederos e inventario.|El alimento dura más durante la crianza.
+Crianza|G|BabyCuddleGracePeriodMultiplier|num|1.0|Periodo de gracia para atender a la cría|Tienes más margen para atender una petición antes de perder calidad.|La penalización por retraso puede empezar antes.
+Crianza|G|BabyCuddleLoseImprintQualitySpeedMultiplier|num|1.0|Velocidad de pérdida de impronta|Si se aplica la penalización, pierdes calidad más rápido.|La calidad baja más despacio tras el periodo de gracia.
+Crianza|S|AllowAnyoneBabyImprintCuddle|bool|False|Permitir que otros cuiden a la cría|Otros jugadores pueden atender a la cría sin cambiar su vínculo.|Debe atenderla la persona vinculada a ella.
+Crianza|S|DisableImprintDinoBuff|bool|False|Desactivar beneficio de impronta al montar|El criador no recibe el bono de daño y resistencia al montarla.|El criador puede aprovechar el bono al montar su criatura.
+Crianza|G|LayEggIntervalMultiplier|num|1.0|Intervalo entre puestas de huevos|Pasa más tiempo entre puestas de huevos no fecundados.|Las hembras pueden poner huevos con más frecuencia.
+Recursos y botín|S|HarvestAmountMultiplier|num|1.0|Cantidad recolectada|Obtienes más unidades de recursos al recolectar.|Cada recolección aporta menos unidades.
+Recursos y botín|S|HarvestHealthMultiplier|num|1.0|Durabilidad de los nodos de recursos|Los nodos soportan más golpes antes de agotarse.|Las rocas y árboles se agotan con menos golpes.
+Recursos y botín|G|PlayerHarvestingDamageMultiplier|num|1.0|Daño al recolectar a mano|Cada golpe del jugador agota más rápido el recurso.|Necesitas más golpes para terminar de extraerlo.
+Recursos y botín|G|DinoHarvestingDamageMultiplier|num|3.2|Daño al recolectar con criaturas|Las criaturas agotan más rápido los nodos al recolectar.|Las criaturas necesitan más golpes para agotar un nodo.
+Recursos y botín|S|ResourcesRespawnPeriodMultiplier|num|1.0|Tiempo de regeneración de recursos|Los nodos tardan más en reaparecer después de recolectarlos.|Los recursos vuelven antes. Con 0,5 la espera se reduce a la mitad.
+Recursos y botín|G|ResourceNoReplenishRadiusPlayers|num|1.0|Radio sin regeneración alrededor de jugadores|Se amplía el área alrededor del jugador donde no reaparecen recursos.|Los recursos pueden regenerarse más cerca de los jugadores.
+Recursos y botín|G|ResourceNoReplenishRadiusStructures|num|1.0|Radio sin regeneración alrededor de estructuras|Se necesita más distancia de una construcción para regenerar recursos.|Árboles y rocas pueden reaparecer más cerca de tu base.
+Recursos y botín|S|ItemStackSizeMultiplier|num|1.0|Tamaño general de pilas|Caben más unidades por espacio en objetos apilables compatibles.|Cada pila admite menos unidades. Revisa inventarios antes de reducir.
+Recursos y botín|G|GlobalSpoilingTimeMultiplier|num|1.0|Tiempo hasta que se estropea la comida|La comida se conserva más tiempo. Con 2 tarda el doble en estropearse.|El alimento se estropea antes.
+Recursos y botín|G|GlobalItemDecompositionTimeMultiplier|num|1.0|Tiempo de desaparición de objetos en el suelo|Los objetos arrojados al suelo permanecen más tiempo.|Desaparecen antes y tienes menos tiempo para recogerlos.
+Recursos y botín|G|GlobalCorpseDecompositionTimeMultiplier|num|1.0|Tiempo de desaparición de cadáveres|Los cadáveres tardan más en desaparecer.|Dispones de menos tiempo para recuperar el inventario.
+Recursos y botín|G|CropGrowthSpeedMultiplier|num|1.0|Velocidad de crecimiento de cultivos|Los cultivos maduran antes si tienen agua y fertilizante.|Necesitan más tiempo para producir su cosecha.
+Recursos y botín|G|CropDecaySpeedMultiplier|num|1.0|Velocidad de deterioro de cultivos|El deterioro de los cultivos se ralentiza según la referencia del juego.|El deterioro puede acelerarse. Prueba el efecto en tu mapa.
+Recursos y botín|G|SupplyCrateLootQualityMultiplier|num|1.0|Calidad del botín en suministros (1 a 5)|Mejora la calidad potencial de las entregas. El máximo es 5.|Acerca las recompensas a su calidad base de 1.
+Recursos y botín|G|FishingLootQualityMultiplier|num|1.0|Calidad del botín de pesca (1 a 5)|Mejora la calidad potencial del botín de pesca hasta 5.|Acerca el botín de pesca a la calidad normal de 1.
+Recursos y botín|S|RandomSupplyCratePoints|bool|False|Posiciones aleatorias de suministros|Las entregas pueden aparecer en puntos aleatorios del mapa.|Se emplean las ubicaciones habituales del mapa.
+Construcción|S|AllowCaveBuildingPvE|bool|False|Permitir construcción en cuevas en PvE|Permite construir en cuevas PvE donde el mapa lo admita.|Mantiene la restricción de construcción en cuevas PvE.
+Construcción|S|AllowCaveBuildingPvP|bool|True|Permitir construcción en cuevas en PvP|Permite construir en cuevas PvP donde el mapa lo admita.|Restringe la construcción en cuevas PvP.
+Construcción|S|PvEAllowStructuresAtSupplyDrops|bool|False|Permitir construir en suministros en PvE|Permite construir cerca de entregas en PvE y podría bloquearlas.|Se conserva la zona de exclusión de esas entregas.
+Construcción|S|AlwaysAllowStructurePickup|bool|False|Permitir recoger estructuras sin límite de tiempo|Puedes recoger estructuras compatibles sin límite de tiempo.|Se aplica el plazo de recogida tras la colocación.
+Construcción|S|StructurePickupHoldDuration|num|0.5|Segundos que hay que mantener pulsado|Debes mantener pulsado el botón más tiempo para recoger.|La recogida se confirma antes. Con 0 se elimina la espera.
+Construcción|S|StructurePickupTimeAfterPlacement|num|30.0|Segundos para recoger tras colocar|Tienes más segundos para recoger una estructura recién colocada.|El plazo acaba antes si la recogida permanente está apagada.
+Construcción|S|TheMaxStructuresInRange|int|10500|Máximo de estructuras en la zona|Puedes construir más piezas en la misma zona. Puede aumentar la carga.|Alcanzas antes el límite local de estructuras.
+Construcción|S|PerPlatformMaxStructuresMultiplier|num|1.0|Límite de estructuras por plataforma|Puedes colocar más estructuras en cada plataforma.|Se reduce el número permitido en cada plataforma.
+Construcción|S|PlatformSaddleBuildAreaBoundsMultiplier|num|1.0|Área disponible en monturas de plataforma|Permite que las piezas sobresalgan más del borde de la montura.|La zona de construcción queda más próxima al centro.
+Construcción|S|DisableStructureDecayPvE|bool|False|Desactivar deterioro de estructuras en PvE|Impide el deterioro automático de estructuras por inactividad en PvE.|Las estructuras pueden deteriorarse según las reglas del servidor.
+Construcción|S|StructureDamageMultiplier|num|1.0|Daño causado por estructuras|Las estructuras que infligen daño causan más por impacto.|Esas estructuras causan menos daño.
+Construcción|S|StructureResistanceMultiplier|num|1.0|Daño recibido por estructuras (menor = más resistentes)|Las construcciones reciben más daño y se rompen antes.|Las construcciones duran más porque reciben menos daño.
+Construcción|G|bDisableStructurePlacementCollision|bool|False|Reducir restricciones de colisión al construir|Facilita colocar piezas que se solapan con otros elementos.|Se aplican las comprobaciones de colisión habituales.
+Construcción|G|bAllowPlatformSaddleMultiFloors|bool|False|Permitir varias plantas en plataformas|Permite varios pisos en plataformas compatibles.|Mantiene los límites habituales de pisos en plataformas.
+Construcción|S|ForceAllStructureLocking|bool|False|Forzar bloqueo de estructuras|Las estructuras compatibles aparecen bloqueadas por defecto.|Conservan el estado inicial de bloqueo propio de cada tipo.
+Progresión|G|bAutoUnlockAllEngrams|bool|False|Desbloquear automáticamente engramas disponibles|El juego desbloquea los engramas disponibles e ignora ciertas reglas individuales.|Se recuperan los requisitos y reglas de desbloqueo configurados.
+Progresión|G|OverrideMaxExperiencePointsPlayer|int||Límite de experiencia del superviviente|Aumenta la XP total que puede acumular el jugador si su curva lo permite.|El tope puede impedir alcanzar niveles superiores de la curva.
+Progresión|G|OverrideMaxExperiencePointsDino|int||Límite de experiencia de domesticadas|Las domesticadas pueden acumular más XP si la curva tiene niveles disponibles.|Se llega antes al límite de XP y pueden quedar niveles inaccesibles.
