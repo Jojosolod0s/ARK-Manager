@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Diagnostics;
@@ -16,7 +15,7 @@ internal static partial class Update60{
  internal static bool Valid(string repo)=>Regex.IsMatch(repo,@"\A[A-Za-z0-9_-]+/[A-Za-z0-9_][A-Za-z0-9_.-]*\z");
  internal static bool Newer(string tag){
  if(!Regex.IsMatch(tag,@"\A[vV]?\d+\.\d+(\.\d+){0,2}\z")||!Version.TryParse(tag.TrimStart('v','V'),out var v))throw new IOException("Versión no reconocida.");
- return v>new Version(6,0,3,0);}
+ return v>new Version(6,2,0,0);}
  internal static (string tag,string name,string hash) Read(string json){
  using var doc=JsonDocument.Parse(json);
  var root=doc.RootElement;string tag=root.GetProperty("tag_name").GetString();
@@ -36,7 +35,7 @@ internal static partial class Update60{
  var bar=new ProgressBar{Height=6,Margin=new Thickness(6),Visibility=Visibility.Collapsed,Foreground=Ink(cyan)};
  bool done=false,working=false,install=false;
  using var token=new CancellationTokenSource();using var client=new HttpClient{Timeout=TimeSpan.FromMinutes(5),MaxResponseContentBufferSize=4194304};
- client.DefaultRequestHeaders.UserAgent.ParseAdd("ARKManager/6.0.3");
+ client.DefaultRequestHeaders.UserAgent.ParseAdd("ARKManager/6.2");
  string url="",name="",hash="",release="",tag="",downloaded="";
  var page=Act("Ver publicación",()=>Process.Start(new ProcessStartInfo(release){UseShellExecute=true}));
  var check=Act("Buscar ahora",()=>{},true);
@@ -92,7 +91,7 @@ internal static partial class Update60{
  get.Click+=async(s,e)=>await Fetch(false);run.Click+=async(s,e)=>await Fetch(true);
  if(savedRepo==Default&&cached!="")Apply(savedRepo,cached);
  State(false);
- var view=Col(Txt51("Actualizar ARK Manager",22,pale,true),Txt51("6.0.3   /   "+(Data595.Installed60?"Instalada":"Portátil"),14,cyan),Txt51("Repositorio oficial · GitHub"),repo,auto,Row(check,page,later),state,Txt51("Novedades",14,pale,true),notes,bar,Row(run,get,close));view.Width=660;
+ var view=Col(Txt51("Actualizar ARK Manager",22,pale,true),Txt51("6.2   /   "+(Data595.Installed60?"Instalada":"Portátil"),14,cyan),Txt51("Repositorio oficial · GitHub"),repo,auto,Row(check,page,later),state,Txt51("Novedades",14,pale,true),notes,bar,Row(run,get,close));view.Width=660;
  Shell52.Overlay(view,()=>done,()=>{if(working)token.Cancel();else done=true;});
  if(install){if(Shell52.Close601()){pending=downloaded;expected=hash;}else Model52.MessageBox.Show("Guarda los cambios y cierra el panel. El instalador verificado está en "+downloaded);}
  }

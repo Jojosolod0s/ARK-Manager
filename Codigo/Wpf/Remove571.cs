@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.IO;
@@ -11,7 +10,7 @@ partial class Servers43{
    if(copying||guiding57||!profiles.Contains(item))return;
    bool locked=false;
    try{
-     Stopped();
+     Stopped();if(Cluster61.Load().Find(item)!=null)throw new IOException("Quita el mapa del clúster antes de eliminarlo.");
      var dirs=Removal571.Targets(item,profiles,AppContext.BaseDirectory);
      int decision=0;
      var form=Col(Txt51("Eliminar servidor",21,"#FF9D9D",true),Txt51(item.Name,17,pale,true));
@@ -32,7 +31,7 @@ partial class Servers43{
        accept.IsEnabled=typed.Text==item.Name;
        accept.Content=purge?"Eliminar definitivamente":"Mover a Eliminados";
        accept.Foreground=Ink(purge?"#FF999B":cyan);
-       explanation.Text=purge?"Se borrará TODA la carpeta principal, incluidos ASA, SteamCMD, perfiles locales e historial INI. Guarda una copia externa antes de continuar.\n"+item.Home:"Se puede recuperar. No libera espacio. Destino  "+Path.Combine(item.Home,"Eliminados");
+       explanation.Text=purge?"Se borrará TODA la carpeta principal, incluidos ASA, SteamCMD y todos los archivos adicionales, incluso documentos personales. Guarda una copia externa antes de continuar.\n"+item.Home:"Se puede recuperar. No libera espacio. Destino  "+Path.Combine(item.Home,"Eliminados");
      }
      permanent.Click+=(o,e)=>{typed.Clear();Update();};typed.TextChanged+=(o,e)=>Update();Update();
      form.Children.Add(Row(Act("Cancelar",()=>decision=-1),accept));
@@ -40,10 +39,10 @@ partial class Servers43{
      if(decision!=1||typed.Text!=item.Name||!profiles.Contains(item))return;
      bool erase=permanent.IsChecked==true;
      if(erase&&!Confirm("¿Borrar definitivamente la carpeta completa de "+item.Name+" y todo su contenido?\n"+item.Home+"\nEsta acción no se puede deshacer."))return;
-     Stopped();Release532();Stopped();
+     Stopped();if(Cluster61.Load().Find(item)!=null)throw new IOException("Quita el mapa del clúster antes de eliminarlo.");Forget62(item);Stopped();
      copying=true;locked=true;Enabled=false;feedback.Text="Comprobando archivos de "+item.Name+"…";
      if(erase)await Task.Run(()=>{Delete573.Guard(item,profiles,AppContext.BaseDirectory,catalog);Removal571.Inspect(item.Home);});
-     Stopped();
+     Stopped();if(Cluster61.Load().Find(item)!=null)throw new IOException("Quita el mapa del clúster antes de eliminarlo.");
      if(!dirs.SequenceEqual(Removal571.Targets(item,profiles,AppContext.BaseDirectory)))throw new IOException("La instalación cambió. Revisa la ruta y vuelve a intentarlo.");
      var remaining=profiles.Where(p=>p!=item).ToList();
      if(erase)Delete573.Guard(item,profiles,AppContext.BaseDirectory,catalog);

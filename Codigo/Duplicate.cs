@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -54,7 +53,8 @@ internal sealed partial class Server43 {
  gus=ReplaceSetting(gus,Ini.S,"ServerAdminPassword",Core.Secret());
  gus=ReplaceSetting(gus,Ini.S,"ActiveMods","");
  gus=ReplaceSetting(gus,"/Script/Engine.GameSession","MaxPlayers",slots.ToString());
- if(!settings){gus=Ini.Change(gus,Ini.S,"ServerPVE","True");gus=Ini.Change(gus,Ini.S,"RCONEnabled","False");}
+ if(!settings)gus=Ini.Change(gus,Ini.S,"ServerPVE","True");
+ gus=ReplaceSetting(gus,Ini.S,"RCONEnabled","True");
  bool locked=settings&&Core.Get(ReadSafe(Path.Combine(Storage532.PanelSource(src),"Panel.ini")),"UI","Exclusive")=="True";
  string allow=locked?ReadSafe(src.AccessSource):"";
  if(locked&&!Ini.Rows(allow).Any(v=>Manager.IsEos(v.Trim())))throw new IOException("No se pudo confirmar la lista privada del servidor original.");

@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -20,7 +19,7 @@ static partial class Shell52{
  static bool ending;
  internal static void Start(){
  if(!Data595.Prepare60())return;Data595.Init();Look55.Load();var app=new Application();app.DispatcherUnhandledException+=(o,e)=>Data595.Log(e.Exception);
- win=new Window{Title="ARK Manager 6.0.3    /    Survival Ascended",Width=Math.Min(1320,SystemParameters.WorkArea.Width),Height=Math.Min(840,SystemParameters.WorkArea.Height),MinWidth=820,MinHeight=540,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=Ink("#24252A"),Content=host};
+ win=new Window{Title="ARK Manager 6.2    /    Survival Ascended",Width=Math.Min(1320,SystemParameters.WorkArea.Width),Height=Math.Min(840,SystemParameters.WorkArea.Height),MinWidth=820,MinHeight=540,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=Ink("#24252A"),Content=host};
  Chrome();
  win.Closing+=(s,e)=>{if(ending)return;e.Cancel=true;win.Dispatcher.BeginInvoke(new Action(Request603));};
  win.StateChanged+=(s,e)=>{if(win.WindowState==WindowState.Minimized&&tray58.Visible&&stack.Any(p=>p.model is Manager m&&m.Hide52))win.Hide();};
@@ -43,7 +42,7 @@ static partial class Shell52{
  stack.Add((f,frame));host.Children.Add(frame);f.Ready();Fit();
  if(f is Servers43 home)home.Home51(root);else new Surface51(f,root);}
  internal static void Pop(F.Form f){
- if(f is Manager||f is Servers43)overview=null;
+ if(stack.Any(v=>v.model==f)&&(f is Manager||f is Servers43))overview=null;
  var i=stack.FindIndex(z=>z.model==f);if(i<0)return;if(stack.Count>1&&switchFrom551!=f)host.Children.Remove(stack[i].view);stack.RemoveAt(i);
  if(stack.Count>0){if(switchFrom551==f){if(wait551.TryGetValue(f,out var loop))loop.Continue=false;return;}(InOverview?stack.First():stack.Last()).view.Visibility=Visibility.Visible;Fit();}
  else{ending=true;win.Dispatcher.BeginInvoke(new Action(Close546));}}

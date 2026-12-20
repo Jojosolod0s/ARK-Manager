@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System.Diagnostics;
 using System;
 using System.IO;
@@ -48,7 +47,7 @@ partial class Manager {
  internal static string EmbedD(int index,string desc,string role,bool board){
  bool ping=!board&&index==2&&SnowD(role);
  string marker=new[]{"🔴","🟡","🟢","🟠","🔴","🟢","🔵","🟠","💾","📦","✅"}[index];
- return "{\"content\":"+QuoteD(ping?"<@&"+role+">":"")+",\"allowed_mentions\":{\"parse\":[],\"roles\":["+(ping?QuoteD(role):"")+"]},\"embeds\":[{\"title\":"+QuoteD(marker+"  ARK Survival Ascended  ·  "+choicesD[index])+",\"description\":"+QuoteD(desc)+",\"color\":"+colorsD[index]+",\"footer\":{\"text\":"+QuoteD(board?"ARK Manager 6.0.3 • Última lectura • Si pasan 2 min, comprueba el panel":"ARK Manager 6.0.3")+"},\"timestamp\":\""+DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ",System.Globalization.CultureInfo.InvariantCulture)+"\"}]}";}
+ return "{\"content\":"+QuoteD(ping?"<@&"+role+">":"")+",\"allowed_mentions\":{\"parse\":[],\"roles\":["+(ping?QuoteD(role):"")+"]},\"embeds\":[{\"title\":"+QuoteD(marker+"  ARK Survival Ascended  ·  "+choicesD[index])+",\"description\":"+QuoteD(desc)+",\"color\":"+colorsD[index]+",\"footer\":{\"text\":"+QuoteD(board?"ARK Manager 6.2 • Última lectura • Si pasan 2 min, comprueba el panel":"ARK Manager 6.2")+"},\"timestamp\":\""+DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ",System.Globalization.CultureInfo.InvariantCulture)+"\"}]}";}
  internal static string JoinTextD(string addr,bool publish){
  if(!publish||!Regex.IsMatch(addr??"",@"\A[a-zA-Z0-9.-]{1,200}:[0-9]{1,5}\z"))return "";
  int port=int.Parse(addr.Split(':')[1]);return port>0&&port<65536?"\n\n**Conexión**\n```\nopen "+addr+"\n```":"";}
@@ -78,13 +77,13 @@ partial class Manager {
  try{var file=IdPathD(hook42)+".ready";var stamp=startedD.ToUniversalTime().Ticks.ToString();
  if(Core.Read(file)==stamp)announce=false;else Core.Write(file,stamp);}catch{announce=false;LogD("No se pudo guardar el inicio para evitar avisos duplicados.");}}
  if(announce)EventD(state,"");BoardD(true);}
- void BoardD(bool force){
+ void BoardD(bool force){if(Servers43.Mode62!=0)return;
  if(!boardD||stateD<0||!ValidHook42(hook42)||stopD||(!force&&DateTime.UtcNow<nextD))return;
  nextD=DateTime.UtcNow.AddSeconds(30);
  try{EnqueueD(EmbedD(stateD,InfoD(stateD,true),"",true),true,false);}catch{LogD("No se pudo preparar el estado.");}}
- void EventD(int i,string detail){
+ void EventD(int i,string detail){if(Servers43.Mode62==1&&i!=10)return;
  if(!ValidHook42(hook42)||stopD||(i<10&&enabledD[i]!='1'))return;
- try{EnqueueD(EmbedD(i,i<5?InfoD(i):detail==""?choicesD[i]:detail,roleD,false),false,i==10);}catch{LogD("No se pudo preparar el aviso.");}}
+ try{EnqueueD(EmbedD(i,Name52+" · "+(i<5?InfoD(i):detail==""?choicesD[i]:detail),roleD,false),false,i==10);}catch{LogD("No se pudo preparar el aviso.");}}
  void LogD(string text){
  if(IsDisposed)return;Note("Discord · "+text);if(op42!=null&&!op42.IsDisposed)line42.Text="Discord · "+text;}
  void EnqueueD(string body,bool card,bool test){
@@ -126,7 +125,7 @@ partial class Manager {
  if(ServicePointManager.SecurityProtocol!=SecurityProtocolType.SystemDefault&&(ServicePointManager.SecurityProtocol&SecurityProtocolType.Tls12)==0)
  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
  var req=(HttpWebRequest)WebRequest.Create(EndpointD(url,id));req.Method=id==""?"POST":"PATCH";
- req.ContentType="application/json; charset=utf-8";req.AllowAutoRedirect=false;req.Timeout=req.ReadWriteTimeout=15000;req.UserAgent="ARKManager/6.0.3";
+ req.ContentType="application/json; charset=utf-8";req.AllowAutoRedirect=false;req.Timeout=req.ReadWriteTimeout=15000;req.UserAgent="ARKManager/6.2";
  req.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;
  req.ServicePoint.Expect100Continue=false;
  byte[] bytes=Encoding.UTF8.GetBytes(body);req.ContentLength=bytes.Length;

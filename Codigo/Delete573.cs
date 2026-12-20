@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Collections.Generic;
@@ -12,11 +11,12 @@ internal static class Delete573{
    foreach(var entry in new DirectoryInfo(folder).EnumerateFileSystemInfos()){
      string n=entry.Name;
      if((entry.Attributes&FileAttributes.ReparsePoint)!=0)throw new IOException("Se detectó un enlace. Revisa "+entry.FullName);
+     if(entry is FileInfo)continue;
      if(root&&Known.Contains(n))continue;
      if(root&&!direct&&n.Equals("ASA",StringComparison.OrdinalIgnoreCase)&&entry is DirectoryInfo){CheckLevel(entry.FullName,true,false);continue;}
      if(root&&entry is DirectoryInfo d&&(n.Equals("Eliminados",StringComparison.OrdinalIgnoreCase)||n.Equals("Copias",StringComparison.OrdinalIgnoreCase))&&!d.EnumerateFileSystemInfos().Any())continue;
      if(direct&&Game.Contains(n))continue;
-     throw new IOException("Para proteger archivos adicionales, mueve fuera de la carpeta del servidor este elemento antes de borrar o utiliza Desvincular.\n"+entry.FullName);
+     throw new IOException("Carpeta adicional no identificada. Mueve esta carpeta o utiliza Desvincular.\n"+entry.FullName);
    }
  }
  internal static void Guard(Server43 p,IEnumerable<Server43> all,string app,string catalog){
@@ -42,6 +42,8 @@ internal static class Delete573{
  }
  internal static void Purge(string staged){
    if(!Path.GetFileName(staged).StartsWith(".ASA-retirado-",StringComparison.Ordinal))throw new IOException("Carpeta de eliminación inesperada.");
-   Server43.CheckPath(staged);Removal571.Inspect(staged);Directory.Delete(staged,true);
+   Server43.CheckPath(staged);Removal571.Inspect(staged);
+   foreach(var file in new DirectoryInfo(staged).EnumerateFiles("*",new EnumerationOptions{RecurseSubdirectories=true,AttributesToSkip=FileAttributes.ReparsePoint,IgnoreInaccessible=false}))if(file.IsReadOnly)file.IsReadOnly=false;
+   Directory.Delete(staged,true);
  }
 }

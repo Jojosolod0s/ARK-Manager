@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.IO;
@@ -11,6 +10,8 @@ using F=Model52;
 static partial class Shell52{
  static bool closing56;
  static void Exit56(){
+   if(Home58?.BusyExit62()==true)return;
+   if(Stop615.Any){Notify55("Espera a que termine el apagado de los mapas.");return;}
    if(exits.Count>0){exits.Peek()();return;}
    if(ending||closing56||switchFrom551!=null)return;
    if(stack.Count==0)return;

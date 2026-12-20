@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.Windows;
@@ -26,7 +25,7 @@ static partial class Shell52{
  static string filter531="";
  internal static ScrollViewer Navigation(DockPanel pane,F.Form model,Manager m){
  var filter=new TextBox{Height=28,Margin=new Thickness(4,0,4,8),ToolTip="Filtrar este menú · Ctrl + K para buscar en todo el panel"};
- var nav=Col(Txt51("ARK Manager",20,pale,true),Txt51("ASA    /    6.0.3",12,cyan,true),Txt51("Filtrar menú    /    Ctrl + K",11,muted),filter);
+ var nav=Col(Txt51("ARK Manager",20,pale,true),Txt51("ASA    /    6.2",12,cyan,true),Txt51("Filtrar menú    /    Ctrl + K",11,muted),filter);
  var menu=Scroll(nav);menu.Width=203;menu.Background=Ink("#202125");menu.Padding=new Thickness(10,10,9,10);pane.Children.Add(menu);
  var home=model as Servers43;
  filter.TextChanged+=(s,e)=>{if(menu.IsVisible)filter531=filter.Text;};
@@ -35,6 +34,7 @@ static partial class Shell52{
  if(home!=null){home.Route531(i);return;}
  if(model==m){m.Go52(i);return;}
  Switch551(model,m,i);}
+ var fleet=Act("Vista general",()=>Fleet62());nav.Children.Add(fleet);
  var start=Act("▦    Servidores",()=>route(-1));nav.Children.Add(start);
  if(home!=null){start.Foreground=Ink(cyan);start.Background=Ink("#253C4D");start.BorderBrush=Ink("#36657B");}
  nav.Children.Add(Txt51("SERVIDOR",11,muted,true));
@@ -52,7 +52,7 @@ static partial class Shell52{
  menu.Width=width;menu.Padding=new Thickness(mini?5:9,6,6,6);
  foreach(var v in nav.Children.OfType<TextBlock>())v.Visibility=mini?Visibility.Collapsed:Visibility.Visible;
  filter.Visibility=mini?Visibility.Collapsed:Visibility.Visible;
- if(mini)filter.Clear();
+ fleet.Content=mini?"▥":"Vista general";fleet.ToolTip="Acciones, jugadores, consola, recursos, sincronización y Discord";if(mini)filter.Clear();
  var serverGlyph=Txt51("\uE968",14,cyan);serverGlyph.FontFamily=new FontFamily("Segoe MDL2 Assets");
  start.Content=mini?Row(serverGlyph):Row(serverGlyph,Txt51("Servidores",12,pale,true));start.ToolTip="Gestión de servidores";
  var folder=(Button)nav.Children[nav.Children.Count-1];var folderGlyph=Txt51("\uE8B7",14,cyan);folderGlyph.FontFamily=new FontFamily("Segoe MDL2 Assets");

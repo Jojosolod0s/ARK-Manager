@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.IO;
@@ -14,13 +13,13 @@ partial class Manager{
    if(list.Length==0&&!Regex.IsMatch(raw,"(?i)no players|no player|^0 players"))return null;
    return list.Select(PlayerD).OrderBy(x=>x).ToArray();
  }
- internal static string[] Query546(Server43 server){
+ internal static string[] Query546(Server43 server,int pid614){
    try{
      var cfg=Core.Read(Path.Combine(server.Game,"ShooterGame","Saved","Config","WindowsServer","GameUserSettings.ini"));
      if(!string.Equals(Ini.Read(cfg,Ini.S,"RCONEnabled"),"true",StringComparison.OrdinalIgnoreCase))return null;
      var key=Ini.Read(cfg,Ini.S,"ServerAdminPassword");
      if(key.Length==0||!int.TryParse(Ini.Read(cfg,Ini.S,"RCONPort","27020"),out int port))return null;
-     return Parse546(Core.Command(port,key,"ListPlayers"));
+     using var proc=System.Diagnostics.Process.GetProcessById(pid614);return Parse546(Rcon614.Send(server,proc,port,key,"ListPlayers"));
    }catch{return null;}
  }
 }

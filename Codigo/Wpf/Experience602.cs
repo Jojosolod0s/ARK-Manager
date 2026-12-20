@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Linq;
@@ -44,11 +43,11 @@ static partial class Shell52{
  internal static async void Boot602(Servers43 home){
  try{
  var history=Session602.Events();
- if(Data595.Installed60&&history.Length>0&&!history[0].Contains("Reparación")&&Session602.Read("Saludo")!=history[0]&&history[0].EndsWith(" → 6.0.3",StringComparison.Ordinal)){
+ if(Data595.Installed60&&history.Length>0&&!history[0].Contains("Reparación")&&Session602.Read("Saludo")!=history[0]&&history[0].EndsWith(" → 6.2",StringComparison.Ordinal)){
  bool done=false;
- var box=Col(Txt51("Bienvenido a ARK Manager 6.0.3",22,pale,true),Txt51(history[0],14,cyan,true),Txt51("El historial de versiones y los ajustes de inicio están en Servidores."),Txt51("La campana conserva los últimos 80 avisos. Desde la bandeja puedes"),Txt51("guardar el mundo y crear una copia."),Act("Continuar",()=>done=true,true));
+ var box=Col(Txt51("Bienvenido a ARK Manager 6.2",22,pale,true),Txt51(history[0],14,cyan,true),Txt51("El historial de versiones y los ajustes de inicio están en Servidores."),Txt51("La campana conserva los últimos 80 avisos. Desde la bandeja puedes"),Txt51("guardar el mundo y crear una copia."),Act("Continuar",()=>done=true,true));
  box.Width=555;Overlay(box,()=>done,()=>done=true);
- Session602.Set("Saludo",history[0]);Notify55("ARK Manager actualizado a 6.0.3");
+ Session602.Set("Saludo",history[0]);Notify55("ARK Manager actualizado a 6.2");
  }
  if(ending)return;
  home.Restore602();
@@ -65,7 +64,7 @@ static partial class Shell52{
  var tray=Toggle("Iniciar en la bandeja al entrar en Windows",Session602.Read("Bandeja")=="1");
  var remember=Toggle("Retomar el último servidor y su sección principal sin iniciar ASA",Session602.Resume);
  var clean=Toggle("Limpiar instaladores de la caché con más de 7 días y conservar el último",Session602.Read("Limpiar")!="0");
- var events=Col();foreach(var item in Session602.Events().DefaultIfEmpty("Sin instalaciones registradas desde la versión 6.0.3."))events.Children.Add(Txt51(item));
+ var events=Col();foreach(var item in Session602.Events().DefaultIfEmpty("Sin instalaciones registradas desde la versión 6.1."))events.Children.Add(Txt51(item));
  var scroll=Scroll(events);scroll.MaxHeight=170;
  var save=Act("Guardar",()=>{
  Session602.Register(run.IsChecked==true);

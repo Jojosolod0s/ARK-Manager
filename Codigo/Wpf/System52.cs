@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Drawing;
 using System.Runtime.InteropServices;
@@ -29,7 +28,7 @@ class ContextMenuStrip:IDisposable{
  public Color BackColor,ForeColor;public Font Font;public bool ShowImageMargin;public ContextMenuStrip Items=>this;public event EventHandler Closed;
  readonly ContextMenu menu=new();
  public void Add(string title,object icon,EventHandler run){var item=new MenuItem{Header=title};item.Click+=(s,e)=>run(s,e);menu.Items.Add(item);}
- public void Show(){menu.Closed+=(s,e)=>Closed?.Invoke(this,e);menu.IsOpen=true;}public void Dispose()=>menu.IsOpen=false;}
+ public Action Refresh62;public ContextMenuStrip(){menu.Closed+=(s,e)=>Closed?.Invoke(this,e);}public void Show(){if(Refresh62!=null){menu.Items.Clear();Refresh62();}menu.IsOpen=true;}public void Dispose()=>menu.IsOpen=false;}
 class NotifyIcon:IDisposable{
  [DllImport("user32.dll")]static extern bool DestroyIcon(IntPtr hIcon);
  string last58;IntPtr handle58;

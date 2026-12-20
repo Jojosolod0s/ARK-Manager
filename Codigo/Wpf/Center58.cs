@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Linq;
@@ -39,7 +38,7 @@ static partial class Shell52{
  static Servers43 Home58=>stack.Select(p=>p.model).OfType<Servers43>().FirstOrDefault();
  static void Init58(){
  notes55.AddRange(Session602.Read("Avisos").Split('\n',StringSplitOptions.RemoveEmptyEntries).Take(80));
- tray58.Icon=AppIcon42.TrayIcon;tray58.Text="ARK Manager 6.0.3";
+ tray58.Icon=AppIcon42.TrayIcon;tray58.Text="ARK Manager 6.2";
  tray58.DoubleClick+=(s,e)=>Restore();
  var cm=new F.ContextMenuStrip();tray58.ContextMenuStrip=cm;
  void Add(string name,Action action)=>cm.Items.Add(name,null,(s,e)=>win.Dispatcher.BeginInvoke(new Action(()=>{
@@ -47,15 +46,17 @@ static partial class Shell52{
  })));
  void Do(int n){
  if(exits.Count>0||switchFrom551!=null||ending)return;
- var m=Panel58;
+ var m=InOverview?null:Panel58;
  if(m==null){if(n==1){Home58?.Open58(true);return;}Home58?.Open58(false);m=Panel58;}
  if(m!=null&&stack.Last().model==m)m.FromTray58(n);else Notify55("Vuelve al panel del servidor para continuar");
  }
- Add("Abrir ARK Manager",()=>{});
+ cm.Refresh62=()=>{
+ if(Home58!=null)foreach(var p in Home58.All62)Add("Administrar · "+p.Name,()=>OpenMap62(p,0));
+ Add("Abrir ARK Manager",()=>{});Add("Servidores y acciones",()=>Fleet62());
  Add("Iniciar servidor",()=>Do(1));Add("Reiniciar servidor",()=>Do(2));Add("Detener servidor",()=>Do(3));
  Add("Guardar mundo",()=>Do(6));Add("Crear copia",()=>Do(7));Add("Copiar conexión Playit.gg",()=>Do(4));Add("Ver jugadores",()=>Do(5));
  Add("Centro de descargas",()=>Toolbar551(Center58));
- Add("Salir de ARK Manager",Exit56);
+ Add("Salir de ARK Manager",Exit56);};
  tray58.Visible=true;win.Closed+=(s,e)=>tray58.Dispose();
  }
  static void Center58(){

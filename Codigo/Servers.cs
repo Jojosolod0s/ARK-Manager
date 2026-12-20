@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -90,8 +89,12 @@ partial class Servers43:Form {
  internal Servers43():this(Server43.Read(File.Exists(catalog)?catalog:Path.Combine(Path.GetDirectoryName(catalog),"Servidores.tsv"))){
  if(!File.Exists(catalog)&&profiles.Count>0)Server43.Store(catalog,profiles);}
  internal Servers43(List<Server43> servers){
- profiles=servers;Text="ARK Manager 6.0.3   /   Servidores";Icon=AppIcon42.MainIcon;Font=new Font("Segoe UI",10);BackColor=navy;ForeColor=Color.White;
- Setup50();RefreshList(0);}
+ profiles=servers;Text="ARK Manager 6.2   /   Servidores";Icon=AppIcon42.MainIcon;Font=new Font("Segoe UI",10);BackColor=navy;ForeColor=Color.White;
+ Setup50();RefreshList(0);Init62();
+ if(!Running("ArkAscendedServer")&&!Running("steamcmd"))try{
+  var notes=Rcon614.Assign(profiles,Cluster61.Load(),System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Select(x=>x.Port));
+  if(notes.Count>0){Display();feedback.Text="Puertos duplicados corregidos · "+string.Join(" / ",notes);}
+ }catch(Exception ex){feedback.Text="Revisa RCON · "+ex.Message;}}
   Label Caption(Control owner,string text,int x,int y,int width,int height,int size,Color color){
  var label=new Label{Text=text,Location=new Point(x,y),Size=new Size(width,height),Font=new Font("Segoe UI",size),ForeColor=color,AutoEllipsis=true};owner.Controls.Add(label);return label;}
  Button ActionButton(Control owner,string title,int x,int y,int width,Action action,bool main=false){
@@ -136,8 +139,8 @@ partial class Servers43:Form {
  if(parked!=null&&parked.Selected532==Pick())Release532();
  var p=Pick();string name=NamePrompt("Renombrar perfil",p.Name,"Solo cambia el nombre en este selector. La carpeta y la partida se conservan.");
  if(name!=null)Commit(p,p.With(name,p.Home));}
- bool Confirm(string msg){return MessageBox.Show(this,msg,"ARK Manager 6.0.3",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;}
- void Unlink(){var p=Pick();Stopped();Release532();
+ bool Confirm(string msg){return MessageBox.Show(this,msg,"ARK Manager 6.2",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;}
+ void Unlink(){var p=Pick();Stopped();if(Cluster61.Load().Find(p)!=null)throw new IOException("Quita el mapa del clúster primero.");Release532();
  
  if(Confirm("¿Quitar "+p.Name+" del selector? Todos sus archivos permanecerán en "+p.Root)){
  
@@ -163,12 +166,9 @@ partial class Servers43:Form {
  foreach(var row in updated.Where(x=>Server43.Same(x.Home,item.Home)))row.CheckGroup();
  Storage532.Move(p,item,()=>Server43.Store(catalog,updated));int index=profiles.IndexOf(p);profiles=updated;RefreshList(index);}
  void Open(bool start,int section=0){
- var p=Pick();if(p.Legacy){Migrate50(p);return;}Server43.CheckPath(p.Root);if(start){Stopped();if(!Confirm("¿Iniciar "+p.Name+" desde "+p.Root+"?"))return;}
- foreach(var a in Process.GetProcessesByName("ArkAscendedServer"))using(a){
- try{if(!Server43.Same(a.MainModule.FileName,p.Exe))throw new IOException("Hay otro servidor activo. Abre su perfil para detenerlo antes de cambiar.");}
- catch(InvalidOperationException){}}
+ var p=Pick();if(p.Legacy){Migrate50(p);return;}Server43.CheckPath(p.Root);if(start){if(Running("steamcmd"))throw new IOException("Espera a SteamCMD.");var group=Cluster61.Load();Ports612.Read(p,group).Check(p,group);if(!Confirm("¿Iniciar "+p.Name+" desde "+p.Root+"?"))return;}
+
  if(!Directory.Exists(p.Hub)&&profiles.Any(x=>x.Child&&Server43.Same(x.Home,p.Home)))throw new IOException("Falta ARKProfiles44 en esta instalación. Revisa su ubicación.");
  if(profiles.Any(x=>x!=p&&Server43.Same(x.Exe,p.Exe)))throw new IOException("La ruta de ASA ya está en uso por otro servidor.");
- if(ResumePanel532(p,start,section))return;var manager=new Manager(p,Palette552.First(start,section));manager.FormClosed+=(o,e)=>{parked=null;if(manager.SwitchRequested){Show();list.Invalidate();Display();Activate();}else Close();};
- manager.Show();Hide();if(!start&&(section<0||section>=10))manager.Section50(section);if(start)manager.BeginInvoke(new Action(manager.StartSelected));}
+ View62(p,section,0,start);}
 }

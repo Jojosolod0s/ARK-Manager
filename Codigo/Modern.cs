@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -14,17 +13,18 @@ partial class Manager {internal void Section50(int n){if(n==-1)BeginInvoke(new A
 internal static class Net50 {
  internal static bool Local(IPAddress ip){
  byte[] a=ip.GetAddressBytes();return a.Length==4&&(a[0]==10||a[0]==172&&a[1]>=16&&a[1]<=31||a[0]==192&&a[1]==168);}
- internal static string[] Lan(){
+ internal static string Endpoint(string host,int port)=>host+":"+port;
+ internal static string[] Lan(int port=7777){
  try{return NetworkInterface.GetAllNetworkInterfaces().Where(x=>x.OperationalStatus==OperationalStatus.Up&&x.NetworkInterfaceType!=NetworkInterfaceType.Loopback)
- .SelectMany(x=>x.GetIPProperties().UnicastAddresses).Where(x=>Local(x.Address)).Select(x=>x.Address.ToString()+":7777").Distinct().ToArray();}
+ .SelectMany(x=>x.GetIPProperties().UnicastAddresses).Where(x=>Local(x.Address)).Select(x=>Endpoint(x.Address.ToString(),port)).Distinct().ToArray();}
  catch{return new string[0];}}
  internal static string Public(string s){
  var m=Regex.Match(s,@"\A[a-zA-Z0-9][a-zA-Z0-9.-]*:([0-9]{1,5})\z");
  if(!m.Success||int.Parse(m.Groups[1].Value)<1||int.Parse(m.Groups[1].Value)>65535)throw new IOException("Escribe el dominio o IP de Playit con su puerto.");
  return s;}
  internal static string Address(Server43 p){return p==null?"":Core.Get(Core.Read(Path.Combine(p.Root,"Manager2.ini")),"Panel","Address",Core.Read(Path.Combine(p.Root,"direccion.txt")).Trim());}
- internal static string CopyLan(Form parent){
- var ips=Lan();if(ips.Length==0)throw new IOException("No se detectó una IPv4 privada. Comprueba Wi-Fi o Ethernet.");
+ internal static string CopyLan(Form parent,int port){
+ var ips=Lan(port);if(ips.Length==0)throw new IOException("No se detectó una IPv4 privada. Comprueba Wi-Fi o Ethernet.");
  string a=ips[0];if(ips.Length>1)using(var f=new Form{Text="Selecciona la IP de la red de tus jugadores",StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(440,145),BackColor=parent.BackColor,Font=parent.Font}){
  var c=new ComboBox{Left=20,Top=22,Width=400,DropDownStyle=ComboBoxStyle.DropDownList};c.Items.AddRange(ips);c.SelectedIndex=0;f.Controls.Add(c);
  var ok=new Button{Text="Copiar LAN",Left=240,Top=77,Width=180,Height=38,DialogResult=DialogResult.OK,BackColor=Color.DeepSkyBlue,FlatStyle=FlatStyle.Flat};f.Controls.Add(ok);f.AcceptButton=ok;
@@ -51,7 +51,7 @@ partial class Servers43 {
  BackColor=Color.FromArgb(36,37,42);DoubleBuffered=true;
  list=new ListBox{Visible=false};Controls.Add(list);list.SelectedIndexChanged+=(a,e)=>{if(!building)Display();};
  side=Area(this,0,0,188,Height,navy);Txt(side,"ARK Manager",16,12,168,36,15,Color.White);
- Txt(side,"Centro de control   /   6.0.3",17,48,164,25,9,mint);
+ Txt(side,"Centro de control   /   6.2",17,48,164,25,9,mint);
  Txt(side,"ADMINISTRACIÓN",16,88,160,23,8,dim);
  Btn(side,"Gestión de servidores",10,118,168,()=>{rows=false;Display();}).ForeColor=mint;
  enter=Btn(side,"Resumen del servidor",10,159,168,()=>Open(false));
@@ -73,11 +73,11 @@ partial class Servers43 {
  var newButton=Btn(top,"+ Crear servidor",810,96,153,CreateMenu,true);newButton.Anchor=AnchorStyles.Top|AnchorStyles.Right;
  shelf=Area(this,208,174,980,260,BackColor);shelf.AutoScroll=true;
  network=Area(this,208,450,980,180,panel);
- feedback=Txt(this,"Cada servidor tiene su propio ASA. Un servidor activo a la vez en UDP 7777.",206,642,900,42,9,dim);
+ feedback=Txt(this,"Cada servidor tiene su propio ASA. En Clúster puedes iniciar otro mapa para viajar.",206,642,900,42,9,dim);
  Resize+=(a,e)=>{if(WindowState!=FormWindowState.Minimized)Display();};
  FormClosing+=(o,e)=>{if(copying)e.Cancel=true;};
  var timer=new Timer{Interval=4500};timer.Tick+=(o,e)=>{if(Visible&&!copying&&Enabled&&fingerprint!=Stamp())Display();};timer.Start();FormClosed+=(a,e)=>timer.Dispose();}
- string Stamp(){return Running("ArkAscendedServer")+"|"+Running("steamcmd")+"|"+(Running("playitd")||Running("playit")||Running("playit-gg"));}
+ string Stamp(){var all=Process.GetProcessesByName("ArkAscendedServer");try{return (all.Length>0)+"|"+Running("steamcmd")+"|"+(Running("playitd")||Running("playit")||Running("playit-gg"))+"|"+string.Join(",",all.Select(a=>a.Id).OrderBy(i=>i));}finally{foreach(var a in all)a.Dispose();}}
  void Popup(params object[] args){
  var m=new ContextMenuStrip{BackColor=panel,ForeColor=Color.White,Font=Font,ShowImageMargin=false};
  for(int i=0;i<args.Length;i+=2){Action fn=(Action)args[i+1];m.Items.Add((string)args[i],null,(o,e)=>{try{fn();}catch(Exception ex){Warn(ex.Message);}});}
@@ -96,7 +96,7 @@ partial class Servers43 {
  combo.Items.Clear();foreach(var v in profiles)combo.Items.Add(v.Name);combo.SelectedIndex=list.SelectedIndex;
  var p=Chosen;enter.Enabled=p!=null&&Directory.Exists(p.Root);
  fingerprint=Stamp();var flags=fingerprint.Split('|');bool live=flags[0]=="True",busy=flags[1]=="True",agent=flags[2]=="True";
- state.Text=(live?"ASA activo":busy?"SteamCMD activo":"ASA detenido")+"     /     UDP 7777     /     "+(agent?"Agente Playit detectado":"Playit sin detectar");
+ state.Text=(live?"ASA activo":busy?"SteamCMD activo":"ASA detenido")+"     /     UDP "+Cluster61.Udp(p)+"     /     "+(agent?"Agente Playit detectado":"Playit sin detectar");
  health.Top=h-145;health.Text="ESTADO DEL EQUIPO\r\n\r\n"+(live?"ASA en ejecución":"ASA detenido")+"\r\n"+(agent?"Proceso Playit activo":"Playit sin detectar")+"\r\nRCON local";
  head.Text="Gestión de servidores    /    "+profiles.Count;
  gridButton.ForeColor=rows?dim:mint;rowButton.ForeColor=rows?mint:dim;
@@ -117,33 +117,33 @@ partial class Servers43 {
  var desc=Txt(body,Status44(s)+mods,x,y+27,width,24,9,dim);desc.Click+=(o,e)=>Select50(n);
  int by=rows?56:183,bw=(width-8)/2;
  Btn(body,s.Legacy?"Separar ASA":"Administrar",x,by,bw,()=>{Select50(n);Open(false);});
- if(s.Legacy)Btn(body,"Ver origen",x+bw+8,by,bw,()=>Server43.Explore(s.Root));else if(isLive)Btn(body,"Detener",x+bw+8,by,bw,()=>{Select50(n);Open(false,-1);}).ForeColor=Color.LightSalmon;
- else Btn(body,File.Exists(s.Exe)?"Iniciar":"Configurar",x+bw+8,by,bw,()=>{Select50(n);Open(File.Exists(s.Exe));},true).Enabled=!live&&!busy;
+ if(s.Legacy)Btn(body,"Ver origen",x+bw+8,by,bw,()=>Server43.Explore(s.Root));else if(isLive)Btn(body,"Detener",x+bw+8,by,bw,()=>{Select50(n);HomeStop615(s);}).ForeColor=Color.LightSalmon;
+ else Btn(body,File.Exists(s.Exe)?"Iniciar":"Configurar",x+bw+8,by,bw,()=>{Select50(n);Open(File.Exists(s.Exe));},true).Enabled=!busy;
  if(!rows){
  string mode="";try{string config=Core.Read(Path.Combine(s.Saved,"Config","WindowsServer","GameUserSettings.ini"));string meta=Core.Read(Path.Combine(s.Saved,"Manager2.ini"));
  if(config!="")mode=(Core.Get(config,"ServerSettings","ServerPVE","True").Equals("True",StringComparison.OrdinalIgnoreCase)?"PvE":"PvP")+"    /    "+Core.Get(meta,"ASA","Slots","4")+" plazas    /    ";
  if(Manager.SteamOnly42(meta))mode+="Steam    /    ";}catch{}
- Txt(body,mode+"UDP 7777",x,155,width,21,9,mint);}}
+ Txt(body,mode+"UDP "+Cluster61.Udp(s),x,155,width,21,9,mint);}}
  DrawConnections(p,w);
  shelf.ResumeLayout();shelf.AutoScrollPosition=new Point(0,scroll);
  }finally{shelf.ResumeLayout();ResumeLayout();building=false;}}
  void Select50(int n){if(list.SelectedIndex!=n)list.SelectedIndex=n;}
  void DrawConnections(Server43 p,int w){
  string a="";try{a=Net50.Address(p);}catch{}
- bool other=Running("ArkAscendedServer")&&p!=null&&!Live50(p);var lan=Net50.Lan();int span=(w-48)/3;
+ bool other=Running("ArkAscendedServer")&&p!=null&&!Live50(p);int port=Cluster61.Udp(p);var lan=Net50.Lan(port);int span=(w-48)/3;
  Txt(network,"Cómo entrar al servidor   /   "+(p==null?"Sin selección":p.Name+(other?"   ·   Otro servidor está activo":"")),15,7,w-30,36,13,Color.White);
  for(int i=0;i<3;i++){int n=i;var block=Area(network,13+i*(span+10),48,span,120,navy);
  Txt(block,new[]{"Este PC","Otro equipo en tu red","Amigos por Playit.gg"}[n],10,4,span-20,27,10,n==2?mint:Color.White);
- Txt(block,n==0?"127.0.0.1:7777":n==1?(lan.Length==0?"Sin IPv4 privada":lan.Length==1?lan[0]:"Seleccionar interfaz"):a==""?"Dirección pendiente":a,10,33,span-20,39,9,dim);
+ Txt(block,n==0?Net50.Endpoint("127.0.0.1",port):n==1?(lan.Length==0?"Sin IPv4 privada":lan.Length==1?lan[0]:"Seleccionar interfaz"):a==""?"Dirección pendiente":a,10,33,span-20,39,9,dim);
  Btn(block,new[]{"Copiar local","Copiar LAN",a==""?"Configurar Playit":"Copiar para amigos"}[i],9,75,span-18,()=>{
- if(n==1){feedback.Text=Net50.CopyLan(this);return;}
+ if(n==1){feedback.Text=Net50.CopyLan(this,port);return;}
  if(n==2&&a==""){Open(false,7);return;}
- Clipboard.SetText("open "+(n==0?"127.0.0.1:7777":Net50.Public(a)));feedback.Text="Comando copiado sin contraseña. El acceso externo depende del túnel y del servidor activo.";},n==2).Enabled=p!=null&&!other;}}
- sealed class CloneSpec{public Server43 destination;public string map,address;public bool mods,settings;}
+ Clipboard.SetText("open "+(n==0?Net50.Endpoint("127.0.0.1",port):Net50.Public(a)));feedback.Text="Comando copiado sin contraseña. El acceso externo depende del túnel y del servidor activo.";},n==2).Enabled=p!=null;}}
+ sealed class CloneSpec{public Ports612 ports;public Server43 destination;public string map,address;public bool mods,settings;}
  static void SaveNetwork(CloneSpec spec){
  var file=Path.Combine(spec.destination.Root,"Manager2.ini");
  if(File.Exists(file))throw new IOException("Ya existe una configuración local en el destino.");
- Core.Write(file,"[Panel]\r\nAddress="+spec.address+"\r\nPlay="+(spec.address!="")+"\r\nAuto=False\r\nMinutes=60\r\n");}
+ spec.ports.Save(spec.destination);Core.Write(file,"[Panel]\r\nAddress="+spec.address+"\r\nPlay="+(spec.address!="")+"\r\nAuto=False\r\nMinutes=60\r\n");}
  void Fresh50(string path){
  Server43.Empty(path);var s=CloneForm(null,path);if(s==null)return;Server43.Empty(path);
  Core.Write(Path.Combine(s.destination.Saved,"Manager2.ini"),Manager.Metadata42(s.map,4,"","",false));

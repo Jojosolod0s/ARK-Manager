@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Linq;
@@ -42,10 +41,10 @@ public static class Core {
  int len=r.ReadInt32();if(len<10||len>1048576)throw new IOException("Respuesta RCON inválida.");
  id=r.ReadInt32();type=r.ReadInt32();byte[] data=r.ReadBytes(len-8);
  if(data.Length!=len-8)throw new EndOfStreamException();return Encoding.UTF8.GetString(data,0,len-10).TrimEnd('\0');}
- public static string Command(int port,string key,string command){
+ public static string Command(int port,string key,string command,Action<TcpClient> verify){
  if(key=="")throw new Exception("Activa RCON al iniciar desde 2.0.");
  using(var c=new TcpClient()){
- var async=c.BeginConnect("127.0.0.1",port,null,null);if(!async.AsyncWaitHandle.WaitOne(3000))throw new TimeoutException("RCON sin conexión.");c.EndConnect(async);
+ var async=c.BeginConnect("127.0.0.1",port,null,null);if(!async.AsyncWaitHandle.WaitOne(3000))throw new TimeoutException("RCON sin conexión.");c.EndConnect(async);verify(c);
  c.ReceiveTimeout=command.Equals("SaveWorld",StringComparison.OrdinalIgnoreCase)?45000:6000;c.SendTimeout=4000;
  var stream=c.GetStream();var w=new BinaryWriter(stream);var r=new BinaryReader(stream);int id,t;
  Send(w,11,3,key);Packet(r,out id,out t);if(t==0)Packet(r,out id,out t);

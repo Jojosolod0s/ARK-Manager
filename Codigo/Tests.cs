@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.IO;
@@ -21,9 +20,135 @@ class Tests{
  var r=new BinaryReader(c.GetStream());var w=new BinaryWriter(c.GetStream());
  Assert(Request(r,3)==key,"auth");Respond(w,11,0,"");Respond(w,valid?11:-1,2,"");
  if(valid){Assert(Request(r,2)=="ListPlayers","command");Respond(w,12,0,"0. André, "+id+"\n");}}});
- bool failed=false;try{var s=Core.Command(port,key,"ListPlayers");Assert(Core.Id(Core.Players(s).Single())==id,"EOS");}catch(Exception){if(valid)throw;failed=true;}
+ bool failed=false;try{var s=Core.Command(port,key,"ListPlayers",c=>{});Assert(Core.Id(Core.Players(s).Single())==id,"EOS");}catch(Exception){if(valid)throw;failed=true;}
  job.Wait();listener.Stop();Assert(failed!=valid,"auth result");}
  public static void Main(){
+ {
+ string src="[ASA]\r\nMods=42\r\nOrder41=42\r\nMap=X\r\nServerAdminPassword=secret";
+ string dst="[ASA]\r\nMods=10\r\nMap=Y\r\nPort=7779\r\nServerAdminPassword=old";
+ var copy=Multi62.CopyKeys(src,dst,"ASA","Mods","Order41");
+ foreach(string val in new[]{"Mods=42","Order41=42","Map=Y","Port=7779","ServerAdminPassword=old"})Assert(copy.Contains(val),"Sincronizar "+val.Split('=')[0]);
+ Assert(!copy.Contains("secret"),"Sin claves de origen");
+ Assert(Multi62.CopyKeys(src,copy,"ASA","Mods","Order41")==copy,"Sincronización idempotente");
+ bool bad=false;try{Multi62.CopyKeys(src+"\r\nMods=49",dst,"ASA","Mods");}catch(IOException){bad=true;}Assert(bad,"Mods duplicados rechazados");
+ Assert(Multi62.Clean("  Hola  ")=="Hola","Mensaje de grupo");
+ foreach(var v in new[]{"","A\nB","A|B","A;B",new string('a',181)}){bad=false;try{Multi62.Clean(v);}catch(IOException){bad=true;}Assert(bad,"Rechazar mensaje inválido");}
+ var rule=Multi62.Rules("["+Ini.G+"]\r\nNPCReplacements=(X)\r\nNPCReplacements=(Y)\r\nSecret=Z","["+Ini.G+"]\r\nOther=1");
+ Assert(rule.Contains("(X)")&&rule.Contains("(Y)")&&rule.Contains("Other=1")&&!rule.Contains("Secret"),"Reglas repetidas y aislamiento");
+ }
+ string old61=Storage532.Base;var dir61=Path.Combine(Path.GetTempPath(),"Test 61 "+Guid.NewGuid());
+ try{
+ Storage532.Base=dir61;Storage532.Init();
+ var pair=new[]{new Server43("Isla",Path.Combine(dir61,"A")),new Server43("Arena",Path.Combine(dir61,"B"))};
+ var group=new Cluster61();var original="[ServerSettings]\r\nRCONEnabled=True\r\nRCONPort=28000\r\nServerAdminPassword=prueba\r\nPreventDownloadItems=False\r\n";
+ foreach(var server in pair){
+ Core.Write(server.Exe,"");Core.Write(Path.Combine(server.Saved,"Manager2.ini"),"[ASA]");Core.Write(Cluster61.Config(server),original);
+ int i=group.Nodes.Count;group.Nodes.Add(Storage532.Id(server),new Cluster61.Node{Port=7777+2*i,Rcon=27020+i});
+ }
+ Assert(!group.Items&&!group.Dinos,"Clúster solo personajes por defecto");
+ foreach(bool d in new[]{false,true})foreach(bool it in new[]{false,true}){
+ group.Dinos=d;group.Items=it;group.Save(pair);
+ var read=Cluster61.Load();
+ foreach(var s in pair){
+ var ini61=Core.Read(Cluster61.Config(s));
+ foreach(string op in new[]{"Upload","Download"}){
+ string Flag(string k)=>Ini.Read(ini61,"ServerSettings","Prevent"+op+k);
+ Assert(Flag("Dinos")==(!d).ToString()&&Flag("Items")==(!it).ToString()&&Flag("Survivors")=="False","Permisos "+s.Name+" "+op+" dinos="+d+" objetos="+it);}
+ var launch=read.Decorate(Manager.StartArgs42("TheIsland_WP","Mi mapa","5","123"," -exclusivejoin",true),read.Find(s));
+ Assert(launch.Contains("-clusterid="+group.Id)&&launch.Contains("-Port="+(s==pair[0]?7777:7779)+" ")&&launch.Contains("-mods=123")&&launch.Contains("-ClusterDirOverride=\""+Cluster61.Data+"\""),"Arranque independiente "+s.Name);
+ }}
+ var reload61=new Server43("Segundo",pair[1].Root);
+ Assert(Cluster61.Load().Find(reload61)?.Rcon==27021&&Cluster61.Udp(reload61)==7779,"Recargar selección con instancia nueva");
+ Assert(Net50.Endpoint("127.0.0.1",Cluster61.Udp(reload61))=="127.0.0.1:7779","Este PC con puerto del mapa");
+ Assert(Net50.Endpoint("192.168.18.6",Cluster61.Udp(reload61))=="192.168.18.6:7779","LAN con puerto del mapa");
+ Assert(Cluster61.Load().Dinos&&Cluster61.Load().Items,"Permisos persistentes");
+ group.Find(pair[1]).Port=7778;bool rejected61=false;try{group.Save(pair);}catch(IOException){rejected61=true;}
+ Assert(rejected61&&Cluster61.Udp(pair[1])==7779,"Rechazar puertos superpuestos sin alterar datos");
+ group.Nodes.Clear();group.Save(pair);
+ Assert(pair.All(s=>Core.Read(Cluster61.Config(s))==original),"Restaurar permisos y RCON al desactivar");
+ new Ports612(7777,27020).Save(pair[0]);new Ports612(7779,27020).Save(pair[1]);
+ var notes614=Rcon614.Assign(pair,group,new[]{27021});
+ Assert(notes614.Count==1&&Rcon614.Port(pair[0])==27020&&Rcon614.Port(pair[1])==27022,"Migrar TCP repetido evitando TCP en uso");
+ Assert(Cluster61.Udp(pair[1])==7779&&Rcon614.Assign(pair,group,Array.Empty<int>()).Count==0,"Conservar UDP y asignación estable");
+ bool duplicate614=false;
+ try{Rcon614.Unique(pair[1],27020,pair,group);}catch(IOException){duplicate614=true;}
+ Assert(duplicate614,"Rechazar nuevo conflicto RCON");
+ Assert(!Rcon613.AllowShared,"Claves independientes por defecto");
+ Rcon613.Sharing(true);
+ var shared615=Rcon613.Ensure(pair[1],27022,pair);
+ Assert(Rcon613.AllowShared&&Ini.Read(shared615,Ini.S,"ServerAdminPassword")=="prueba","Conservar contraseña de administrador compartida al activar la opción");
+ Rcon613.Sharing(false);
+ Assert(!Rcon613.AllowShared,"Volver a exigir contraseñas independientes");
+ using(var release615=new System.Threading.ManualResetEventSlim(false)){
+  using var both615=new System.Threading.CountdownEvent(2);
+  Action park615=()=>{both615.Signal();release615.Wait(5000);};
+  var first615=Stop615.Run(pair[0],park615);
+  var second615=Stop615.Run(pair[1],park615);
+  bool concurrent615=both615.Wait(3000)&&Stop615.Pending(pair[0])&&Stop615.Pending(pair[1]);
+  bool repeated615=false;Stop615.Run(pair[0],()=>repeated615=true).GetAwaiter().GetResult();
+  release615.Set();Task.WaitAll(first615,second615);
+  Assert(concurrent615&&!Stop615.Any,"Dos apagados simultáneos independientes");
+  Assert(!repeated615,"Evitar doble apagado del mismo ejecutable");
+ }
+ var order615=new System.Collections.Generic.List<string>();
+ Stop615.Sequence(cmd=>{order615.Add(cmd);return cmd=="ListPlayers"?"No Players Connected":"World Saved";},()=>order615.Add("wait"),true);
+ Assert(string.Join("/",order615)=="ListPlayers/SaveWorld/wait/ListPlayers/DoExit","Comprobar el mapa antes y después de guardar");
+ foreach(var case615 in new[]{"connected","joined","failed"}){
+  int queries615=0;bool exit615=false,fail615=false;
+  try{Stop615.Sequence(cmd=>{
+   if(cmd=="ListPlayers")return ++queries615==1&&case615=="connected"||queries615==2&&case615=="joined"?"0. jugador":"No Players Connected";
+   if(cmd=="DoExit")exit615=true;
+   return case615=="failed"?"failed":"World Saved";
+  },()=>{},true);}catch(IOException){fail615=true;}
+  Assert(fail615&&!exit615,"Conservar servidor activo · "+case615);
+ }
+ var sep614=Rcon613.Ensure(pair[1],27022,pair);
+ Assert(Ini.Read(sep614,Ini.S,"ServerAdminPassword")!="prueba"&&Ini.Read(Core.Read(Cluster61.Config(pair[0])),Ini.S,"ServerAdminPassword")=="prueba","Separar clave repetida sin cambiar otro mapa");
+ Assert(sep614==Rcon613.Ensure(pair[1],27022,pair),"Conservar clave independiente");
+ var table614=new byte[28];table614[0]=1;table614[4]=5;
+ table614[8]=127;table614[11]=1;table614[16]=127;table614[19]=1;
+ table614[12]=0x69;table614[13]=0x8c;table614[20]=0xc0;table614[21]=1;table614[24]=42;
+ Assert(Rcon614.Owner(table614,27020,49153)==42,"PID de conexión establecida con ambos extremos correctos");
+ Assert(Rcon614.Owner(table614,27021,49153)<0&&Rcon614.Owner(table614,27020,49154)<0,"Descartar otro TCP o cliente");
+ table614[4]=2;Assert(Rcon614.Owner(table614,27020,49153)<0,"Una escucha sin conexión no verifica el PID");
+ table614[0]=2;Assert(Rcon614.Owner(table614,27020,49153)<0,"Rechazar tabla incompleta");
+ var probe614=new TcpListener(IPAddress.Loopback,0);probe614.Start();
+ try{
+ int tcp614=((IPEndPoint)probe614.LocalEndpoint).Port;
+ var seen614=Task.Run(()=>{using var conn=probe614.AcceptTcpClient();conn.ReceiveTimeout=3000;return conn.GetStream().ReadByte();});
+ bool denied614=false,owner614=false;
+ try{Core.Command(tcp614,"test-only","DoExit",client=>{
+ if(OperatingSystem.IsWindows())owner614=Rcon614.Owner(tcp614,((IPEndPoint)client.Client.LocalEndPoint).Port)==Environment.ProcessId;
+ throw new IOException("PID rechazado");});}catch(IOException){denied614=true;}
+ Assert(denied614&&seen614.Result==-1,"Bloqueo antes de enviar contraseña o DoExit");
+ if(OperatingSystem.IsWindows())Assert(owner614,"Identificar PID real en Windows");
+ }finally{probe614.Stop();}
+ Assert(!Update60.Newer("v6.2")&&!Update60.Newer("v6.1.5")&&!Update60.Newer("v6.1.4")&&!Update60.Newer("v6.1.3")&&!Update60.Newer("v6.1.2")&&!Update60.Newer("v6.1.1")&&!Update60.Newer("v6.1")&&!Update60.Newer("v6.1.0")&&Update60.Newer("v6.2.1"),"Actualizador 6.1");
+ var base612=new Ports612(7777,27020);
+ var free612=Ports612.Suggest(new[]{base612});
+ Assert(free612.Udp==7779&&free612.Rcon==27021,"Sugerir segundo mapa independiente");
+ free612.Compare(base612,"A");
+ foreach(var conflict in new[]{new Ports612(7777,27023),new Ports612(7778,27023),new Ports612(7781,27020)}){
+  bool blocked612=false;try{conflict.Compare(base612,"Isla");}catch(IOException ex){blocked612=ex.Message.Contains("Isla");}
+  Assert(blocked612,"Conflicto detectado antes de abrir sockets "+conflict.Udp+" "+conflict.Rcon);
+ }
+ free612.Save(pair[1]);
+ Assert(Cluster61.Udp(reload61)==7779&&Ports612.Tcp(reload61)==27021,"Persistir UDP y RCON sin clúster");
+ var line612=free612.Apply(Manager.StartArgs42("Test","ASA","5","123","",true));
+ Assert(line612.Contains(" -Port=7779 ")&&!line612.Contains("-clusterid")&&line612.Contains("-mods=123"),"Inicio independiente sin parámetros de clúster");
+ var third612=new Server43("Nuevo",Path.Combine(dir61,"C"));
+ new Ports612(7781,27022).Save(third612);
+ Assert(!File.Exists(Cluster61.Config(third612))&&Ports612.Tcp(third612)==27022&&Cluster61.Udp(third612)==7781,"Puertos antes de instalar ASA");
+ foreach(var invalid612 in new[]{"0","abc","65535","1023"}){
+ bool bad612=false;try{Ports612.Parse(invalid612,"27020");}catch(IOException){bad612=true;}Assert(bad612,"Descartar UDP inválido "+invalid612);}
+ var auto613=Rcon613.Ensure(third612,27022);
+ Assert(Ini.Read(auto613,Ini.S,"RCONEnabled")=="True"&&Ini.Read(auto613,Ini.S,"RCONPort")=="27022","RCON automático en servidor nuevo");
+ Assert(Ini.Read(auto613,Ini.S,"ServerAdminPassword").Length==32&&auto613==Rcon613.Ensure(third612,27022),"Clave generada una vez");
+ var fixed613=Rcon613.Configure("[ServerSettings]\r\nRCONEnabled=False\r\nRCONEnabled=False\r\nServerAdminPassword=original\r\nServerPassword=entrada",27021);
+ Assert(Ini.Find(Ini.Rows(fixed613),Ini.S,"RCONEnabled").Count==1&&Ini.Read(fixed613,Ini.S,"RCONEnabled")=="True","Corregir RCON duplicado y desactivado");
+ Assert(Ini.Read(fixed613,Ini.S,"ServerAdminPassword")=="original"&&Ini.Read(fixed613,Ini.S,"ServerPassword")=="entrada","Conservar claves existentes");
+ bool refused613=false;try{Rcon613.Configure(fixed613.Replace("entrada","original"),27021);}catch(IOException){refused613=true;}Assert(refused613,"Bloquear claves idénticas");
+ }finally{Storage532.Base=old61;Directory.Delete(dir61,true);}
  Assert(Manager.Main544("UnrealWindow","",1024,680,false,0),"ASA sin título nativo");
  Assert(Manager.Main544("Custom","ARK",900,500,false,0x40000),"Marco nativo redimensionable");
  Assert(!Manager.Main544("#32770","",1024,680,false,0x40000),"Proteger diálogo");
@@ -149,7 +274,9 @@ class Tests{
  void Guard573()=>Delete573.Guard(s573,list573,AppContext.BaseDirectory,cat573);
  Guard573();
  var note573=Path.Combine(s573.Home,"notes.txt");Core.Write(note573,"ok");blocked573=false;try{Guard573();}catch(IOException){blocked573=true;}
- Assert(blocked573&&File.Exists(note573),"Proteger archivos adicionales");File.Delete(note573);
+ Assert(!blocked573&&File.Exists(note573),"Admitir archivos adicionales sin borrarlos durante revisión");
+ Core.Write(Path.Combine(s573.Game,"NOTICES.txt"),"notice");Core.Write(Path.Combine(s573.Home,"Puertos612.ini"),"test");
+ new FileInfo(Path.Combine(s573.Game,"NOTICES.txt")).IsReadOnly=true;Guard573();Assert(File.Exists(Path.Combine(s573.Game,"NOTICES.txt")),"Admitir NOTICES.txt dentro de ASA");
  blocked573=false;try{Delete573.Guard(s573,list573,s573.Home,cat573);}catch(IOException){blocked573=true;}
  Assert(blocked573,"Proteger la carpeta del gestor");
  try{Delete573.Stage(s573,()=>throw new IOException("test"));}catch(IOException){}
@@ -189,7 +316,7 @@ class Tests{
  Assert(Session602.Clean(dir602,today602)==1&&File.Exists(recent602)&&Session602.Clean(dir602,today602)==0,"Respetar plazo de siete días y limpieza repetida");
  }finally{if(Directory.Exists(dir602))Directory.Delete(dir602,true);}
  Assert(Update60.Default=="Jojosolod0s/ARK-Manager"&&Update60.Valid(Update60.Default),"Repositorio predeterminado 6.0.1");
- Assert(!Update60.Newer("v6.0.1")&&!Update60.Newer("v6.0.1.0")&&!Update60.Newer("v6.0.2")&&!Update60.Newer("v6.0.3")&&Update60.Newer("v6.0.4"),"Comparación de versión inicial y siguiente");
+ Assert(!Update60.Newer("v6.0.1")&&!Update60.Newer("v6.0.1.0")&&!Update60.Newer("v6.0.2")&&!Update60.Newer("v6.0.3")&&Update60.Newer("v6.2.1"),"Comparación de versión inicial y siguiente");
  Assert(Update60.Snoozed("u/repo|v6.1|200","u/repo","v6.1",199)&&!Update60.Snoozed("u/repo|v6.1|200","u/repo","v6.1",200),"Vencimiento del aplazamiento");
  Assert(!Update60.Snoozed("u/repo|v6.1|200","u/repo","v6.2",199)&&!Update60.Snoozed("u/repo|v6.1|200","x/repo","v6.1",199),"Avisos independientes por versión y repositorio");
  Assert(Update60.Notes("{\"body\":\"Mejoras de estabilidad\"}")=="Mejoras de estabilidad"&&Update60.Notes("{}").Length>0,"Notas de versión opcionales");
@@ -200,10 +327,10 @@ class Tests{
  }finally{File.Delete(f601);}
  Assert(Update60.Valid("equipo/ark-panel")&&!Update60.Valid("repo/../mal")&&!Update60.Valid("https://github.com/a/b"),"Validación del repositorio");
  Assert(!Update60.Newer("v6.0")&&!Update60.Newer("6.0.0")&&!Update60.Newer("5.9.5"),"No ofrecer regresión ni actualización idéntica");
- Assert(Update60.Newer("6.0.4")&&Update60.Newer("v6.10"),"Detectar una versión posterior");
- var json60="{\"tag_name\":\"v6.1\",\"assets\":[{\"name\":\"ARKManager_Setup_6.1.exe\",\"digest\":\"sha256:"+new string('b',64)+"\"}]}";
- Assert(Update60.Read(json60).name=="ARKManager_Setup_6.1.exe","Seleccionar el instalador de la versión indicada");
- Assert(Update60.Read(json60.Replace("sha256:","")).name==""&&Update60.Read(json60.Replace("_6.1","_6.2")).name=="","No descargar un instalador sin digest o de otra versión");
+ Assert(Update60.Newer("6.2.1")&&Update60.Newer("v6.10"),"Detectar una versión posterior");
+ var json60="{\"tag_name\":\"v6.3\",\"assets\":[{\"name\":\"ARKManager_Setup_6.3.exe\",\"digest\":\"sha256:"+new string('b',64)+"\"}]}";
+ Assert(Update60.Read(json60).name=="ARKManager_Setup_6.3.exe","Seleccionar el instalador de la versión indicada");
+ Assert(Update60.Read(json60.Replace("sha256:","")).name==""&&Update60.Read(json60.Replace("_6.3","_6.4")).name=="","No descargar un instalador sin digest o de otra versión");
  bool bad60=false;try{Update60.Newer("6.1/extra");}catch(IOException){bad60=true;}Assert(bad60,"Rechazar etiquetas inválidas");
  var work595=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
  try{
@@ -323,6 +450,7 @@ class Tests{
  Assert(Core.Read(Path.Combine(Storage532.Folder(b431,"Panel41"),"Panel.ini")).Contains("Exclusive=True"),"restricción privada conservada");
  var c431=new Server43("Tercero",Path.Combine(temp431,"tercero"));Directory.CreateDirectory(c431.Root);
  Server43.Duplicate(a431,c431,"TheCenter_WP",false,false,null);
+ Assert(Ini.Read(Core.Read(Cluster61.Config(c431)),Ini.S,"RCONEnabled")=="True","Duplicado sin ajustes con RCON");
  Assert(!File.Exists(Path.Combine(c431.Game,mod431))&&Core.Get(Core.Read(Path.Combine(c431.Saved,"Manager2.ini")),"ASA","Mods")=="","copia sin mods");
  Assert(!File.Exists(Path.Combine(c431.Saved,"Mods","example.pak"))&&Core.Read(Path.Combine(c431.Saved,"Config","WindowsServer","Game.ini"))=="","ajustes limpios");
  bool reject431=false;try{Server43.Duplicate(a431,c431,"TheCenter_WP",true,true,null);}catch(IOException){reject431=true;}Assert(reject431,"proteger instalación existente");

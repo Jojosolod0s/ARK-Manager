@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Windows;
 using System.Linq;
@@ -23,15 +22,15 @@ partial class Manager{
  internal Server43 Selected532=>profile;
  internal void Release532(){
  Require(!busy&&!polling,"Espera a que termine la operación del panel.");
- Idle();SwitchRequested=true;
+ Require(!Active("steamcmd"),"Espera a SteamCMD.");SwitchRequested=true;
  try{Close();}finally{if(!IsDisposed)SwitchRequested=false;}
  if(!IsDisposed)throw new IOException("Se conservó el servidor seleccionado.");}
 }
 partial class Servers43{
  Manager parked;
  internal void Resume532(Manager m){
- parked=m;Visible=true;Display();
- feedback.Text="Panel en segundo plano   ·   "+m.Selected532.Name+"   ·   Administrar vuelve al panel activo.";}
+ parked=m;Visible=true;if(profiles.Contains(m.Selected532))Select50(profiles.IndexOf(m.Selected532));Display();
+ feedback.Text="Supervisión activa   ·   "+m.Selected532.Name+"   ·   Administrar vuelve al panel activo.";}
  void Release532(){
  if(parked==null||parked.IsDisposed)return;
  parked.Release532();parked=null;}

@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Diagnostics;
 using System.IO;
@@ -9,6 +8,7 @@ using System.Windows.Controls;
 using System.Windows.Threading;
 using static Ui51;
 partial class Servers43{
+ internal Server43 Chosen612=>Chosen;
  internal Server43[] Catalog545()=>profiles.ToArray();
 }
 partial class Manager{
@@ -63,12 +63,14 @@ static partial class Shell52{
      try{
        var home=stack.Select(x=>x.model).OfType<Servers43>().FirstOrDefault();
        var servers=home?.Catalog545()??stack.Select(x=>x.model).OfType<Manager>().Select(m=>m.Selected545).ToArray();
+       if((InOverview||Panel58==null)&&home?.Chosen612!=null)servers=new[]{home.Chosen612};
+       else if(!InOverview&&stack.Select(x=>x.model).OfType<Manager>().FirstOrDefault() is Manager selected612)servers=new[]{selected612.Selected545};
        var (state,name)=await Task.Run(()=>Read(servers));
        if(lastState!=state){
  if(lastState!="")Notify55(name+" · "+state);
  lastState=state;label.BeginAnimation(UIElement.OpacityProperty,null);
  if(state=="Iniciando"&&Look55.speed>0)label.BeginAnimation(UIElement.OpacityProperty,new System.Windows.Media.Animation.DoubleAnimation(.56,1,TimeSpan.FromMilliseconds(850)){AutoReverse=true,RepeatBehavior=System.Windows.Media.Animation.RepeatBehavior.Forever});}
- var panel=stack.Select(x=>x.model).OfType<Manager>().FirstOrDefault();
+ var panel=InOverview?null:stack.Select(x=>x.model).OfType<Manager>().FirstOrDefault();
  var elapsed=DateTime.UtcNow-launch;
  var state58=panel?.State58(state)??state;tray58.Update58((panel?.Selected545.Name??name)+" · "+state58+(panel==null?"":"\n"+panel.Tip602),state58);if(panel?.downloading58==true){name="SteamCMD";if(panel.SteamRatio572>=0)name+=" "+(panel.SteamRatio572/10d).ToString("0.0")+"%";}
  session55.Text=state=="Detenido"?"Survival Ascended":((int)elapsed.TotalHours).ToString("00")+elapsed.ToString(@"\:mm\:ss")+"   "+panel?.Links55;
@@ -83,7 +85,7 @@ static partial class Shell52{
            if(cachePid!=pid||DateTime.UtcNow>=next){
              cachePid=pid;next=DateTime.UtcNow.AddSeconds(8);
              var queryServer=active;var queryPid=pid;
-             _=Task.Run(()=>Manager.Query546(queryServer)).ContinueWith(t=>{if(cachePid==queryPid)cached=t.Result;},TaskScheduler.FromCurrentSynchronizationContext());
+             _=Task.Run(()=>Manager.Query546(queryServer,queryPid)).ContinueWith(t=>{if(cachePid==queryPid)cached=t.Result;},TaskScheduler.FromCurrentSynchronizationContext());
            }
            roster(cached,state);
          }

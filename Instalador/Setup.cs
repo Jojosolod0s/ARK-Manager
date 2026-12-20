@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Reflection;
@@ -12,11 +11,11 @@ using System.Threading.Tasks;
 using Microsoft.Win32;
 using System.Security.Cryptography;
 [assembly:AssemblyTitle("ARK Manager ASA")]
-[assembly:AssemblyVersion("6.0.3.0")]
-[assembly:AssemblyFileVersion("6.0.3.0")]
+[assembly:AssemblyVersion("6.2.0.0")]
+[assembly:AssemblyFileVersion("6.2.0.0")]
 [assembly:AssemblyProduct("ARK Manager")]
 class Setup{
- const string VersionName="6.0.3";
+ const string VersionName="6.2";
  const string Entry=@"Software\Microsoft\Windows\CurrentVersion\Uninstall\ARKManagerASA";
  static string Folder(Environment.SpecialFolder id){return Environment.GetFolderPath(id);}
  static string Root=Path.Combine(Folder(Environment.SpecialFolder.LocalApplicationData),"Programs","ARK Manager ASA");
@@ -94,7 +93,7 @@ class Setup{
  }
  static void Uninstall(){
  if(!Same(Registered("InstallLocation"),Root))throw new IOException("No se encontró la instalación registrada.");
- if(MessageBox.Show("¿Desinstalar ARK Manager 6.0.3?\n\nSe quitarán el programa y sus accesos directos. Se conservarán los servidores, mundos, mods, preferencias y copias.","ARK Manager ASA",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+ if(MessageBox.Show("¿Desinstalar ARK Manager 6.2?\n\nSe quitarán el programa y sus accesos directos. Se conservarán los servidores, mundos, mods, preferencias y copias.","ARK Manager ASA",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
  Check();
  if(File.Exists(Exe)&&Hash(Exe)!=Registered("FileHash"))throw new IOException("El ejecutable cambió. Repara la instalación antes de quitarla.");
  Shortcut(Desktop,false);Shortcut(Menu,false);
@@ -111,7 +110,7 @@ class Setup{
  var win=new Window{Title="ARK Manager   /   Instalación",Width=565,SizeToContent=SizeToContent.Height,WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.NoResize,Background=Ink("#22242C"),Content=panel};
  Func<string,int,string,TextBlock> label=(s,n,color)=>{var t=new TextBlock{Text=s,TextWrapping=TextWrapping.Wrap,FontSize=n,Foreground=Ink(color),Margin=new Thickness(0,4,0,9)};panel.Children.Add(t);return t;};
  var old=Registered("DisplayVersion");bool installed=old!="";
- label("ARK   /   SURVIVAL ASCENDED                                      v6.0.3",13,"#51D8FB");
+ label("ARK   /   SURVIVAL ASCENDED                                      v6.2",13,"#51D8FB");
  label(installed?"Actualizar o reparar ARK Manager":"Instalar ARK Manager",25,"#FFFFFF");
  label((installed?"Versión actual "+old+"   ·   ":"")+"Instalación para tu cuenta de Windows",14,"#CCD3E4");
  label(Root,13,"#83DBF8");

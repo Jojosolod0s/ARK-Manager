@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Linq;
@@ -39,7 +38,7 @@ sealed class Terminal54:DockPanel{
  expand.Click+=(s,e)=>{var shell=Window.GetWindow(this);if(shell==null)return;
  shell.WindowState=shell.WindowState==WindowState.Maximized?WindowState.Normal:WindowState.Maximized;};
  SetDock(expand,Dock.Right);header.Children.Add(expand);var opts=Act("⚙   Preferencias",Settings);SetDock(opts,Dock.Right);header.Children.Add(opts);header.Children.Add(Txt51("Consola",23,pale,true));Top(header);
- var bar=Row();for(int i=0;i<3;i++){int k=i;tabs[i]=Act(new[]{"ASA  ·  RCON","SteamCMD","Playit.gg"}[i],()=>Select(k));tabs[i].Width=135;bar.Children.Add(tabs[i]);}
+ var bar=Row();bar.Children.Add(Act("Todas",()=>Shell52.Fleet62(2)));for(int i=0;i<3;i++){int k=i;tabs[i]=Act(new[]{"ASA  ·  RCON","SteamCMD","Playit.gg"}[i],()=>Select(k));tabs[i].Width=135;bar.Children.Add(tabs[i]);}
  start=Act("",()=>{if(index==0)m.Toggle541();else if(index==1)m.SteamStart54();else if(index==2)m.PlayStart54();});bar.Children.Add(start);Top(bar);
  status.TextWrapping=TextWrapping.Wrap;Top(status);Top(steamBar572);
  viewer=Scroll(output);viewer.HorizontalScrollBarVisibility=ScrollBarVisibility.Auto;
@@ -58,7 +57,7 @@ sealed class Terminal54:DockPanel{
  e.Handled=true;command.CaretIndex=command.Text.Length;};
  search.TextChanged+=(o,e)=>Draw();filter.SelectionChanged+=(o,e)=>Draw();follow.Checked+=(o,e)=>{fresh55=false;viewer.ScrollToEnd();};
  poll.Tick+=(o,e)=>Refresh54();IsVisibleChanged+=(o,e)=>{if(IsVisible){poll.Start();Refresh54();}else poll.Stop();};
- owner.FocusAsa541+=()=>{paused[0]=false;search.Clear();filter.SelectedIndex=0;follow.IsChecked=true;Select(0);};owner.FormClosed+=(o,e)=>poll.Stop();Select(0);}
+ owner.ChangeTerm62=Select;owner.FocusAsa541+=()=>{paused[0]=false;search.Clear();filter.SelectedIndex=0;follow.IsChecked=true;Select(0);};owner.FormClosed+=(o,e)=>poll.Stop();Select(owner.term62);}
  void Settings(){
  var ext=new CheckBox{Content="Mostrar consola externa en los próximos inicios",IsChecked=m.external54,Margin=new Thickness(8)};
  var integrated=new CheckBox{Content="Consola integrada para los próximos inicios",IsChecked=!m.external54,Margin=new Thickness(8)};
@@ -70,7 +69,7 @@ sealed class Terminal54:DockPanel{
  void Submit(){if(index!=0||m.Busy54||string.IsNullOrWhiteSpace(command.Text))return;m.Submit54(command.Text);command.Clear();}
  void Save(){var file=new Microsoft.Win32.SaveFileDialog{FileName=Feed54.Names[index]+"-"+DateTime.Now.ToString("yyyyMMdd-HHmm")+".txt",Filter="Texto|*.txt"};
  if(file.ShowDialog(Shell52.win)==true)File.WriteAllText(file.FileName,Manager.Sanitize(export+(index==0?"\r\n"+answer.Text:"")));}
- void Select(int i){
+ void Select(int i){m.term62=i;
  if(i!=1)steamBar572.Visibility=Visibility.Collapsed;if(index!=i)Look55.Enter(viewer);index=i;for(int j=0;j<3;j++){tabs[j].Foreground=Ink(i==j?cyan:muted);tabs[j].Background=Ink(i==j?"#253E4E":"#1F2026");}
  rcon.Visibility=i==0?Visibility.Visible:Visibility.Collapsed;start.Visibility=Visibility.Visible;start.Content=i==0?"Mostrar / ocultar ASA":i==1?"Instalar / validar ASA":"Iniciar Playit";
  pause.Content=paused[i]?"Reanudar":"Pausar";status.Text=states[i];Draw();Refresh54();}

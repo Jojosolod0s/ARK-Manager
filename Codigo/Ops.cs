@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.Text;
@@ -71,6 +70,7 @@ partial class Manager {
  static string Latest42(string[] files){return files.Length==0?"—":files.Max(f=>File.GetLastWriteTime(f)).ToString("dd/MM HH:mm");}
  internal static bool Empty42(string s){return Regex.IsMatch(s.Trim(),@"(?i)^(?:no players?(?: connected| online)?|0 players(?: connected)?)[.!]?$");}
  async Task Guard42(int id){
+ Require(!Cluster61.Multiple(),"Mantenimiento omitido durante el viaje entre mapas.");
  using(var p=Ark())Require(p!=null&&p.Id==id,"Cambió el proceso.");
  if(protect42)Require(Empty42(await Rpc("ListPlayers")),"No se confirmó que el servidor esté vacío. Se omite el reinicio.");}
  internal static string StartArgs42(string m,string n,string slots,string ids,string exclusive,bool pc){
@@ -78,14 +78,14 @@ partial class Manager {
  return "\""+m+"?listen?SessionName="+n+"\" -Port=7777 -WinLiveMaxPlayers="+slots+" -log"+(pc?" -ServerPlatform=PC":"")+exclusive+(ids==""?"":" -mods="+ids);}
  string Args42(){Require(File.Exists(cfg)&&File.Exists(meta)&&File.Exists(exe),"Faltan archivos del servidor.");return StartArgs42(Meta("Map"),Core.Get(Core.Read(cfg),"SessionSettings","SessionName"),Meta("Slots"),Meta("Mods"),ExclusiveFlag(),SteamOnly42(Core.Read(meta)));}
  void Launch42(){
- Idle();string args=Args42();Require(!Udp(),"UDP 7777 ocupado.");Run(exe,args).Dispose();Note("Inicio automático solicitado con los datos guardados.");}
+ Idle();string args=Args42();Require(!Udp(),"UDP "+GamePort61+" ocupado.");Run(exe,args).Dispose();Note("Inicio automático solicitado con los datos guardados.");}
  async Task Maintain42(){
  int id=tracked42;Args42();var cmd=steam+@"\steamcmd.exe";
  Require(!patch42||File.Exists(cmd),"Falta SteamCMD.");Require(!Active("steamcmd"),"SteamCMD está ocupado.");
  await Guard42(id);await SaveWorld();await Guard42(id);
  using(var proc=Ark()){
  Require(proc!=null&&proc.Id==id,"Cambió ASA.");expected42=id;RestartD();
- bool dropped=false;try{await Rpc("DoExit");}catch{dropped=true;}if(dropped)Require(await Task.Run(()=>proc.WaitForExit(10000)),"RCON no confirmó el cierre.");
+ bool dropped=false;try{await Rpc("DoExit",proc);}catch{dropped=true;}if(dropped)Require(await Task.Run(()=>proc.WaitForExit(10000)),"RCON no confirmó el cierre.");
  Require(await Task.Run(()=>proc.WaitForExit(120000)),"ASA no se detuvo.");}
  if(patch42){
  Idle();await Task.Run(()=>{var zip59=ZipName("AntesActualizar");Core.Backup(saved,zip59);Verify42(zip59);});Idle();

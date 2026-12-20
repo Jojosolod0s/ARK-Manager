@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Drawing;
@@ -38,7 +37,7 @@ partial class Manager {
  B("Reiniciar",382,280,167,()=>Job(()=>Stop(true)));B("Detener",562,280,167,()=>Job(()=>Stop(false)));
  rcState=L("",22,331,707,9,26);storage=L("",22,360,235,10,24);timing=L("",264,360,465,10,24);
  alerts=L("",22,389,704,9,24);events=Log(22,415,707,62);
- B("Instalar / actualizar ASA",22,494,230,()=>Job(UpdateServer));B("Este PC",262,494,119,()=>Copy(false));B("Copiar LAN",391,494,133,()=>Note(Net50.CopyLan(this)));B("Copiar para amigos",534,494,195,()=>Copy(true));
+ B("Instalar / actualizar ASA",22,494,230,()=>Job(UpdateServer));B("Este PC",262,494,119,()=>Copy(false));B("Copiar LAN",391,494,133,()=>Note(Net50.CopyLan(this,GamePort61)));B("Copiar para amigos",534,494,195,()=>Copy(true));
  foreach(Model52.Control c in current.Controls)layout58[c]=(c.Left,c.Top,c.Width,c.Height);
  }
  static string Recent(string f){
@@ -105,11 +104,11 @@ partial class Manager {
  var missing=Regex.Matches(text,@"(?im)\bMods not installed:[ \t]*([0-9]+(?:[ \t,]+[0-9]+)*)");
  return missing.Count==0?"":missing[missing.Count-1].Groups[1].Value;}
  void Diagnose(){
- report4.Clear();var summary=new StringBuilder("ARK Manager 6.0.3   /   "+DateTime.Now.ToString("dd/MM HH:mm:ss")+"\r\n");
+ report4.Clear();var summary=new StringBuilder("ARK Manager 6.2   /   "+DateTime.Now.ToString("dd/MM HH:mm:ss")+"\r\n");
  summary.AppendLine(Scan59());
  summary.AppendLine("Perfil   /   "+profile.Name);summary.AppendLine(status.Text.StartsWith("ASA ")?status.Text:"Estado sin confirmar");
  summary.AppendLine("CPU "+cpu.Text+"    RAM "+ram.Text+"    FPS "+fps.Text+"    "+storage.Text);
- summary.AppendLine(!File.Exists(exe)?"Falta instalar ASA.":pid==0&&Udp()?"UDP 7777 ocupado sin ASA detectado.":"Ejecutable de ASA presente.");
+ summary.AppendLine(!File.Exists(exe)?"Falta instalar ASA.":pid==0&&Udp()?"UDP "+GamePort61+" ocupado sin ASA detectado.":"Ejecutable de ASA presente.");
  summary.AppendLine(!RconOn()?"RCON desactivado":rcState.Text.StartsWith("RCON conectado")?"RCON conectado":"RCON sin verificar");
  summary.AppendLine("Plataforma guardada para el inicio   /   "+(SteamOnly42(Core.Read(meta))?"Solo PC (Steam)   ·   -ServerPlatform=PC":"Predeterminada de ASA"));
  string recent=Recent(log4),failed=Missing42(recent);

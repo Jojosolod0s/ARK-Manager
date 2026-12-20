@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.IO;
@@ -80,13 +79,15 @@ static class Look55{
  color.TextChanged+=(o,e)=>Preview();selects[0].SelectionChanged+=(o,e)=>Preview();
  var reset=Act("Restaurar tema",()=>{color.Text="42C6FF";selects[0].SelectedIndex=0;});
  form.Children.Add(Row(mini,reset));Preview();
+ var share=new CheckBox{Content="Permitir la misma clave de administrador en varios mapas",IsChecked=Rcon613.AllowShared,Margin=new Thickness(6)};
+ form.Children.Add(share);var help615=Txt51("Conserva claves repetidas al iniciar. Para cambiarlas usa ServerAdminPassword en el editor INI. RCON mantiene puertos distintos.",12,muted);help615.TextWrapping=TextWrapping.Wrap;form.Children.Add(help615);
  bool saved=false,end=false;form.Children.Add(Row(Act("Cancelar",()=>end=true),Act("Guardar ajustes",()=>{
  string normalized=Palette552.Hex(color.Text);
  var next=selects.Select(x=>x.SelectedIndex).ToArray();
  if(next.Any(n=>n<0))throw new Exception("Elige un valor para cada opción.");
- VisualStore551.Save(Path55,normalized,next);ClosePolicy603.Save(closeMode.SelectedIndex);
+ VisualStore551.Save(Path55,normalized,next);ClosePolicy603.Save(closeMode.SelectedIndex);Rcon613.Sharing(share.IsChecked==true);
  accent=normalized;picks=next;compact=picks[3]==1;saved=true;end=true;},true)));
- form.Width=470;Shell52.Overlay(form,()=>end,()=>end=true);
+ form.Width=470;var scroll615=Scroll(form);scroll615.MaxHeight=Math.Min(650,SystemParameters.WorkArea.Height-140);Shell52.Overlay(scroll615,()=>end,()=>end=true);
  if(saved){Ui51.Recolor551();Changed?.Invoke();Shell52.Notify55("Ajustes guardados y aplicados");}}
  internal static void Enter(UIElement v){
  if(speed==0)return;

@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.IO;
@@ -32,7 +31,7 @@ partial class Servers43{
      Card(3,"Duplicar servidor",selected==null?"Primero vincula o instala un servidor. Después podrás elegir qué ajustes y mods copiar.":"Origen · "+selected.Name+". Elige otro mapa y copia los mods o la configuración. Necesitas espacio para otra instalación completa.","Elegir destino",selected!=null&&File.Exists(selected.Exe));
      Card(4,"Recuperar un catálogo","Importa un archivo Servidores50.tsv o Servidores.tsv anterior. Se agregan rutas disponibles sin sustituir el catálogo actual.","Revisar catálogo");
      panel.Children.Add(cards);
-     var details=Txt51("Conexión local   ·   127.0.0.1:7777      /      "+(agent?"Agente Playit detectado · verifica el túnel":"Playit opcional para amigos fuera de tu red"),12,cyan);
+     var details=Txt51("Conexión local   ·   127.0.0.1:"+Cluster61.Udp(selected)+"      /      "+(agent?"Agente Playit detectado · verifica el túnel":"Playit opcional para amigos fuera de tu red"),12,cyan);
      details.TextWrapping=TextWrapping.Wrap;panel.Children.Add(details);
      if(selected!=null)panel.Children.Add(Txt51(selected.Name+"   ·   "+(File.Exists(selected.Exe)?"ASA instalado":"ASA pendiente")+"   ·   "+(File.Exists(Path.Combine(selected.Home,"SteamCMD","steamcmd.exe"))?"SteamCMD encontrado":"SteamCMD sin detectar en el perfil"),12,muted));
      panel.Children.Add(Act("Volver a Servidores",()=>choice=-1));

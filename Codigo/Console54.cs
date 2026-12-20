@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Diagnostics;
@@ -86,10 +85,10 @@ partial class Manager{
  Core.Write(prefs41,data);external54=ext;keep54=keep;}
  Process Run(string path,string args){
  int source=Server43.Same(path,exe)?0:Path.GetFileName(path).Equals("steamcmd.exe",StringComparison.OrdinalIgnoreCase)?1:2;
- if(source==0)args=Feed54.Args(args,!external54);
- var proc=Feed54.Launch(path,args,LogDir54,source,!external54);if(source==0&&!external54)Watch541(proc.Id);return proc;}
+ var cluster=source==0?Cluster61.Load():null;if(source==0)args=Feed54.Args(cluster.Prepare(profile,args),!external54);
+ var proc=Feed54.Launch(path,args,LogDir54,source,!external54);cluster?.Mark(profile,proc);if(source==0&&!external54)Watch541(proc.Id);return proc;}
  internal bool ConsolePage54(Model52.Control c)=>pages.Count>5&&c==pages[5];
- internal string Rcon54=>rcState.Text;
+ internal string Rcon54=>"TCP "+Port()+" · "+rcState.Text;
  internal bool Busy54=>busy;
  internal string Answers54=>responses.Text;
  internal void Submit54(string text){if(busy||string.IsNullOrWhiteSpace(text))return;command.Text=text;Job(Send);}

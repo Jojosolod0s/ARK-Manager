@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.Text;
@@ -20,11 +19,11 @@ partial class Manager{
  void Open42Tab(int first){
  Require(!busy,"Espera a que termine la tarea.");
  var prior=current;
- using(var f=new Form{Icon=AppIcon42.MainIcon,Text="ARK Manager 6.0.3   /   Operaciones",Font=Font,BackColor=bg,ForeColor=Color.White,ClientSize=new Size(942,610),MinimumSize=new Size(960,649),AutoScaleMode=AutoScaleMode.None,StartPosition=FormStartPosition.CenterParent}){
+ using(var f=new Form{Icon=AppIcon42.MainIcon,Text="ARK Manager 6.2   /   Operaciones",Font=Font,BackColor=bg,ForeColor=Color.White,ClientSize=new Size(942,610),MinimumSize=new Size(960,649),AutoScaleMode=AutoScaleMode.None,StartPosition=FormStartPosition.CenterParent}){
  op42=f;f.AutoScroll=true;
  try{
  var views=new List<Panel>();var tabs=new List<Button>();
- Action<int> show=n=>{for(int j=0;j<views.Count;j++){var page=views[j];if(j==n){if(page.Parent==null){page.Bounds=new Rectangle(14,64,f.ClientSize.Width-28,f.ClientSize.Height-120);f.Controls.Add(page);}page.Visible=true;}else{page.Visible=false;f.Controls.Remove(page);}tabs[j].ForeColor=j==n?bg:dim;tabs[j].BackColor=j==n?accent:box;}};
+ Action<int> show=n=>{ops62=n;for(int j=0;j<views.Count;j++){var page=views[j];if(j==n){if(page.Parent==null){page.Bounds=new Rectangle(14,64,f.ClientSize.Width-28,f.ClientSize.Height-120);f.Controls.Add(page);}page.Visible=true;}else{page.Visible=false;f.Controls.Remove(page);}tabs[j].ForeColor=j==n?bg:dim;tabs[j].BackColor=j==n?accent:box;}};
  string[] labels={"Programador","Rendimiento","Copias","Integraciones","Mods","Versiones"};
  line42=L("Los horarios usan la hora de Windows. Mantén el administrador abierto.",18,569,905,10,35,f);
  line42.Anchor=AnchorStyles.Left|AnchorStyles.Bottom|AnchorStyles.Right;line42.ForeColor=accent;
@@ -61,7 +60,7 @@ partial class Manager{
  int save=Num42(every.Text,2,1440,0),keep=Num42(count.Text,1,200,0),m=Num42(zip.Text,15,1440,0);
  Require(keep!=0&&(save!=0||every.Text=="0")&&(m!=0||zip.Text=="0"),"Guardado 2–1440 min, copia 15–1440 min o 0. Conserva de 1 a 200 copias.");
  Require(!update.Checked||daily.Checked,"Activa el reinicio diario para actualizar ASA.");
- Require(!(save>0||daily.Checked)||RconOn(),"Activa RCON en Servidor y guarda los ajustes primero.");
+ Require(!(save>0||daily.Checked)||RconOn(),"Guarda los ajustes en Servidor para preparar RCON.");
  if(!protect.Checked&&daily.Checked&&!Ask("¿Reiniciar incluso con jugadores conectados?"))return;
  if(keep<limit42&&!Ask("La próxima copia automática eliminará las copias Auto que superen "+keep+". ¿Continuar?"))return;
  string d=Core.Read(store42);foreach(var pair in new Dictionary<string,string>{{"Time",time},{"Save",save.ToString()},{"Keep",keep.ToString()},{"Empty",protect.Checked.ToString()},{"Update",update.Checked.ToString()},{"Recover",recover.Checked.ToString()}})d=Core.Set(d,"Ops",pair.Key,pair.Value);
@@ -140,7 +139,7 @@ partial class Manager{
  L("Centro de actualizaciones",22,16,836,17,44);
  var repo=Field("Repositorio oficial de GitHub · solo lectura",22,80,516);repo.Text=Update60.Default;repo.ReadOnly=true;
  var history=Log(22,174,856,273);history.Anchor|=AnchorStyles.Bottom|AnchorStyles.Right;
- var build=BuildId42();history.Text="ARK Manager 6.0.3   /   ASA · compilación local "+(build==""?"desconocida":build)+"\r\n\r\n6.0.3   Repositorio fijo y opciones de cierre.\r\n6.0.2   Historial, inicio y notificaciones.\r\n6.0.1   Actualizaciones desde GitHub.\r\n6.0   Instalación por usuario y actualizaciones.\r\n5.9.5   Datos de usuario y recuperación del catálogo.\r\n5.9   Cancelación, diagnóstico, protección de copias y favoritos.\r\n5.8   Centro de descargas, bandeja y resumen renovado.\r\n5.3   Paneles, barra de título y menús personalizados.\r\n5.2   Ventana única WPF y menú de secciones.\r\n5.1   Duplicar servidor con mapa nuevo.\r\n4.3     Selector de servidores y rutas independientes.\r\n4.2     Horarios, recuperación, historial, Discord y verificación de copias.\r\n4.1.1   Detección de nombres y alias de mods.\r\n4.1     Catálogo, colecciones, herramientas e historial de jugadores.\r\n\r\nPara actualizar ASA usa Instalar / actualizar en Resumen con ASA detenido.";
+ var build=BuildId42();history.Text="ARK Manager 6.2   /   ASA · compilación local "+(build==""?"desconocida":build)+"\r\n\r\n6.2   Gestión simultánea de mapas.\r\n6.1.5   Apagado simultáneo y clave administrativa opcionalmente compartida.\r\n6.1.4   Verificación del proceso y puertos únicos.\r\n6.1.3   RCON automático y comprobación previa.\r\n6.1.2   Puertos independientes e inicio simultáneo.\r\n6.1   Clúster bajo demanda y permisos de viaje.\r\n6.0.3   Repositorio fijo y opciones de cierre.\r\n6.0.2   Historial, inicio y notificaciones.\r\n6.0.1   Actualizaciones desde GitHub.\r\n6.0   Instalación por usuario y actualizaciones.\r\n5.9.5   Datos de usuario y recuperación del catálogo.\r\n5.9   Cancelación, diagnóstico, protección de copias y favoritos.\r\n5.8   Centro de descargas, bandeja y resumen renovado.\r\n5.3   Paneles, barra de título y menús personalizados.\r\n5.2   Ventana única WPF y menú de secciones.\r\n5.1   Duplicar servidor con mapa nuevo.\r\n4.3     Selector de servidores y rutas independientes.\r\n4.2     Horarios, recuperación, historial, Discord y verificación de copias.\r\n4.1.1   Detección de nombres y alias de mods.\r\n4.1     Catálogo, colecciones, herramientas e historial de jugadores.\r\n\r\nPara actualizar ASA usa Instalar / actualizar en Resumen con ASA detenido.";
  B("Consultar GitHub",553,98,162,()=>{
  var id=Update60.Default;
  Work42(async()=>{var data=await Task.Run(()=>Encoding.UTF8.GetString(Download41("https://api.github.com/repos/"+id+"/releases/latest","")));
