@@ -142,10 +142,10 @@ static partial class Shell52 {
    pick.IsEnabled=exits.Count==0&&!ending;
    var selected=Selected62;
    var items=Home58.All62.ToArray();
-   var labels=items.Select(p=>Home58.Title62(p)+" · "+(Home58.Get62(p,false) is Manager x?x.State62+"  "+x.Count62:"Detenido")).ToArray();
-   string stamp=selected?.Root+"|"+string.Join("|",labels);if(stamp==last)return;last=stamp;refreshing=true;
+   Cluster61 cluster64=null;try{cluster64=Cluster61.Load();}catch(System.IO.IOException){return;}catch(System.Text.Json.JsonException){return;}var labels=items.Select(p=>(cluster64.Find(p)!=null?"⛓ ":"")+Home58.Title62(p)+" · "+(Home58.Get62(p,false) is Manager x?x.State62+"  "+x.Count62:"Detenido")).ToArray();
+   string stamp=cluster64.Caption64+"|"+selected?.Root+"|"+string.Join("|",labels);if(stamp==last)return;last=stamp;refreshing=true;
    try{pick.Items.Clear();for(int j=0;j<items.Length;j++){
-    var p=items[j];pick.Items.Add(new ComboBoxItem{Tag=p,Content=Row(Home58.Thumb62(p),Txt51(labels[j],12,Home58.Color62(p))),ToolTip=Servers43.Map58(p)+" · UDP "+Cluster61.Udp(p)});
+    var p=items[j];pick.Items.Add(new ComboBoxItem{Tag=p,Content=Row(Home58.Thumb62(p),Txt51(labels[j],12,Home58.Color62(p))),ToolTip=(cluster64.Find(p)!=null?cluster64.Caption64+" · ":"")+Servers43.Map58(p)+" · UDP "+Cluster61.Udp(p)});
     if(selected==p)pick.SelectedIndex=j;
    }}finally{refreshing=false;}
   }

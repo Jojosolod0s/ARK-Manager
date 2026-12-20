@@ -25,7 +25,7 @@ static partial class Shell52{
  static string filter531="";
  internal static ScrollViewer Navigation(DockPanel pane,F.Form model,Manager m){
  var filter=new TextBox{Height=28,Margin=new Thickness(4,0,4,8),ToolTip="Filtrar este menú · Ctrl + K para buscar en todo el panel"};
- var nav=Col(Txt51("ARK Manager",20,pale,true),Txt51("ASA    /    6.3.2",12,cyan,true),Txt51("Filtrar menú    /    Ctrl + K",11,muted),filter);
+ var nav=Col(Txt51("ARK Manager",20,pale,true),Txt51("ASA    /    6.4.2",12,cyan,true),Txt51("Filtrar menú    /    Ctrl + K",11,muted),filter);
  var menu=Scroll(nav);menu.Width=203;menu.Background=Ink("#202125");menu.Padding=new Thickness(10,10,9,10);pane.Children.Add(menu);
  var home=model as Servers43;
  filter.TextChanged+=(s,e)=>{if(menu.IsVisible)filter531=filter.Text;};

@@ -9,6 +9,9 @@ using System.Text.Json;
 
 internal sealed class Cluster61 {
  public string Id {get;set;}=Guid.NewGuid().ToString("N");
+ public string Name {get;set;}="Clúster principal";
+ internal string Caption64=>string.IsNullOrWhiteSpace(Name)?"Clúster principal":Name.Trim();
+ internal string Status64(int active,bool warning)=>warning?"Revisar":active==0?"Detenido":active==Nodes.Count?"Activo":"Parcial";
  public bool Dinos {get;set;}
  public bool Items {get;set;}
  public Dictionary<string,Node> Nodes {get;set;}=new();

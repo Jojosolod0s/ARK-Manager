@@ -32,6 +32,8 @@ partial class Servers43 {
  bool loading=false;
  pick.SelectionChanged+=(s,e)=>{if(!loading&&pick.SelectedIndex>=0&&!copying)Select50(pick.SelectedIndex);};
  Button mirror(F.Button b){var a=Act(b.Text,()=>{if(!copying&&!b.IsDisposed)b.PerformClick();},b.BackColor==mint);a.IsEnabled=b.Enabled;if(b.Text=="Detener")a.Foreground=Ink("#FF9D91");return a;}
+ int filter64=0;bool grouped64=false;
+ Action pulse64=null;DateTime next64=DateTime.MinValue;
  void draw(){
  loading=true;body.Children.Clear();pick.ItemsSource=profiles.Select(s=>s.Name).ToArray();pick.SelectedIndex=list.SelectedIndex;loading=false;status51.Text=state.Text;
  Button dropdown(string title,Action<Button> open,bool primary=false){
@@ -56,17 +58,61 @@ partial class Servers43 {
  }
  actions.Children.Add(tools);
  var stop=Act("Detener todos",()=>HomeStop615());
- stop.Foreground=Ink("#FF9D91");
+ stop.ToolTip="Todos los servidores, incluidos los ocultos por el filtro";stop.Foreground=Ink("#FF9D91");
  actions.Children.Add(stop);
- body.Children.Add(Box(Col(heading,actions)));
+ Cluster61 c64;try{c64=Cluster61.Load();}catch(Exception err){c64=new Cluster61();feedback.Text="Revisa la configuración del clúster · "+err.Message;}
+ var members=profiles.Where(p=>c64.Find(p)!=null).ToArray();
+ var badges=new System.Collections.Generic.List<Button>();
+ var filters=new ComboBox{ItemsSource=new[]{"Todos","En clúster","Independientes"},SelectedIndex=filter64,Width=142,Height=32,Margin=new Thickness(4)};
+ filters.SelectionChanged+=(o,e)=>{if(filters.SelectedIndex>=0){filter64=filters.SelectedIndex;draw();}};
+ var group=new CheckBox{Content="Agrupar",IsChecked=grouped64,Margin=new Thickness(8),VerticalAlignment=VerticalAlignment.Center};
+ group.Click+=(o,e)=>{grouped64=group.IsChecked==true;draw();};
+ var strip=new WrapPanel();strip.Children.Add(filters);strip.Children.Add(group);
+ var summary=Act("",ClusterPanel61);summary.MaxWidth=300;
+ async void Run64(string action){
+  try{
+   var targets=members.Where(p=>Live50(p)==(action=="Detener")).ToArray();
+   if(targets.Length==0){feedback.Text="No hay mapas pendientes para esta acción.";return;}
+   await Batch62(targets,action,"");
+  }catch(Exception ex){Warn(ex.Message);}
+ }
+ var launch=Act("Iniciar clúster",()=>Run64("Iniciar"));
+ var halt=Act("Detener clúster",()=>Run64("Detener"));
+ if(c64.Nodes.Count>0){strip.Children.Add(summary);strip.Children.Add(launch);strip.Children.Add(halt);}
+ pulse64=()=>{
+  if(c64.Nodes.Count==0)return;
+  var active=members.Where(Live50).ToArray();
+  bool missing=members.Length!=c64.Nodes.Count||members.Any(p=>!System.IO.File.Exists(p.Exe));
+  var state64=c64.Status64(active.Length,missing);
+  var color=missing?"#FFBA67":active.Length==0?"#BEC3CC":active.Length==members.Length?"#58DEAB":cyan;
+  string count=active.Length+"/"+c64.Nodes.Count+" activos";
+  string tip=c64.Caption64+" · "+state64+" · "+count+"\n"+
+   string.Join("\n",members.Select(p=>p.Name+" · "+Map58(p)+" · "+(!System.IO.File.Exists(p.Exe)?"Falta ASA":active.Contains(p)?Get62(p,false)?.State62??"En ejecución":"Detenido")))+
+   (members.Length!=c64.Nodes.Count?"\nFaltan perfiles vinculados":"")+"\n\nPersonajes ✓   Dinosaurios "+(c64.Dinos?"✓":"×")+"   Objetos "+(c64.Items?"✓":"×")+"\nClic para configurar";
+  summary.Content="⛓  "+state64+" · "+count;summary.Foreground=Ink(color);summary.ToolTip=tip;
+  launch.IsEnabled=!missing&&!batch62&&active.Length<members.Length&&!Stop615.Any;
+  halt.IsEnabled=!batch62&&active.Length>0&&!Stop615.Any;
+  foreach(var b in badges){b.Foreground=Ink(color);b.ToolTip=tip;}
+ };
+ body.Children.Add(Box(Col(heading,actions,strip)));
  var cards=new UniformGrid{Columns=rows?1:Math.Clamp((int)((sc.ActualWidth>0?sc.ActualWidth:ClientSize.Width-245)/302),1,5)};
+ var solo64=new UniformGrid{Columns=cards.Columns};int stars64=0;
+ bool split=grouped64&&filter64==0&&members.Length>0;
+ if(split)body.Children.Add(Txt51("⛓  "+c64.Caption64,15,cyan,true));
  body.Children.Add(cards);
  if(profiles.Count==0){cards.Columns=1;cards.Children.Add(Box(Col(Txt51("Aún no hay servidores",19),Txt51("Vincula tu instalación de ASA o crea una nueva con SteamCMD.",13,muted),Row(Act("Vincular instalación",()=>Add(true)),Act("Crear servidor",()=>Add(false),true))),27));return;}
  int index=0,favorites59=0;
  foreach(var card in shelf.Controls.OfType<F.Panel>()){
- int k=index++;var profile=profiles[k];var src=card.Controls[0];var info=Col();var layout=new DockPanel();
+ int k=index++;var profile=profiles[k];bool linked=members.Contains(profile);if(filter64==1&&!linked||filter64==2&&linked)continue;var src=card.Controls[0];var info=Col();var layout=new DockPanel();
  var style59=Style59(profile);var map=MapName(profile);var photo=Photo(Index50(map),(style59.star?"★  ":"")+Nice(map),Live50(profile)?"En línea":!System.IO.File.Exists(profile.Exe)?"Por instalar":"Detenido",()=>Select50(k),rows?103:110);
- if(rows)photo.Width=176;else DockPanel.SetDock(photo,System.Windows.Controls.Dock.Top);layout.Children.Add(photo);
+ var cover64=new Grid();cover64.Children.Add(photo);
+ if(rows)cover64.Width=176;else DockPanel.SetDock(cover64,System.Windows.Controls.Dock.Top);layout.Children.Add(cover64);
+ if(linked){
+  var badge=Act("",ClusterPanel61);badge.Content=new TextBlock{Text="⛓  "+c64.Caption64,TextTrimming=TextTrimming.CharacterEllipsis};
+  badge.Padding=new Thickness(7,3,7,3);badge.FontSize=12;badge.MaxWidth=rows?155:145;badge.Background=Ink("#24252A");
+  badge.HorizontalAlignment=rows?HorizontalAlignment.Left:HorizontalAlignment.Right;badge.VerticalAlignment=rows?VerticalAlignment.Center:VerticalAlignment.Top;
+  badges.Add(badge);if(rows)layout.Children.Add(badge);else cover64.Children.Add(badge);
+ }else if(rows)layout.Children.Add(Txt51("Independiente",12,muted));
  int ix=0;foreach(var l in src.Controls.OfType<F.Label>().OrderBy(l=>l.Top)){var t=Txt51(l.Text,ix==0?16:12,ix==0?pale:ix==1?muted:cyan,ix==0);t.ToolTip=profile.Root;t.MouseLeftButtonUp+=(s,e)=>Select50(k);info.Children.Add(t);ix++;}
  var btns=new Grid();foreach(double weight in new[]{1.4,1.0,1.1})btns.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(weight,GridUnitType.Star)});
  var commands=src.Controls.OfType<F.Button>().OrderBy(b=>b.Left).Select(mirror).ToArray();
@@ -77,8 +123,12 @@ partial class Servers43 {
  info.Children.Add(btns);info.Margin=new Thickness(6);layout.Children.Add(info);
  var activity=Txt51("Consultando actividad…",11,muted);if(!rows){info.Children.Insert(info.Children.Count-1,activity);Detail55(profile,activity);}
  var tile=Box(layout,2);if(profile==Chosen)tile.BorderBrush=Ink(cyan);if(style59.color!=""){tile.BorderBrush=Ink(style59.color);tile.BorderThickness=new Thickness(4,1,1,1);}
- if(style59.star)cards.Children.Insert(favorites59++,tile);else cards.Children.Add(tile);
+ if(split&&!linked){if(style59.star)solo64.Children.Insert(stars64++,tile);else solo64.Children.Add(tile);}else if(style59.star)cards.Children.Insert(favorites59++,tile);else cards.Children.Add(tile);
  var normal=tile.BorderBrush;tile.MouseEnter+=(s,e)=>tile.BorderBrush=Ink(cyan);tile.MouseLeave+=(s,e)=>tile.BorderBrush=normal;var ctx=new ContextMenu();void Option(string text,Action go){var item=new MenuItem{Header=text};item.Click+=(o,e)=>go();ctx.Items.Add(item);}Option("Personalizar tarjeta y favorito",()=>Card59(profile));Option("Administrar",()=>commands[0].RaiseEvent(new RoutedEventArgs(Button.ClickEvent)));Option("Editar ubicación",()=>Edit531(profile));Option("Calcular espacio de ASA",()=>Disk55(profile));Option("Desvincular",()=>{if(!copying&&profiles.Contains(profile)){Select50(profiles.IndexOf(profile));try{Unlink();}catch(Exception ex){Warn(ex.Message);}}});Option("Eliminar servidor",()=>Remove571(profile));tile.ContextMenu=ctx;}
+ pulse64();
+ if(solo64.Children.Count>0){body.Children.Add(Txt51("Independientes",15,pale,true));body.Children.Add(solo64);}
+ if(cards.Children.Count==0&&!split)body.Children.Add(Txt51("Sin servidores para este filtro.",14,muted));
+ if(!profiles.Any(p=>p==Chosen&&(filter64==0||members.Contains(p)==(filter64==1))))return;
  var links=new UniformGrid{Columns=3};foreach(var block in network.Controls.OfType<F.Panel>().OrderBy(x=>x.Left)){
  var lines=block.Controls.OfType<F.Label>().OrderBy(x=>x.Top).ToArray();var addr=Txt51(lines[1].Text,12,muted);addr.ToolTip=addr.Text;
  links.Children.Add(Box(Col(Txt51(lines[0].Text,14,pale,true),addr,mirror(block.Controls.OfType<F.Button>().First())),8,"#202126"));}
@@ -86,6 +136,7 @@ partial class Servers43 {
  object last=null;int width=-1;
  var timer=new F.Timer{Interval=160};
  timer.Tick+=(s,e)=>{if(!Visible||building||IsDisposed)return;root.IsEnabled=!copying;
+ if(DateTime.UtcNow>=next64){next64=DateTime.UtcNow.AddSeconds(3);pulse64?.Invoke();}
  var key=shelf.Controls.Count>0?shelf.Controls[0]:null;
  if(last!=key||width!=(int)sc.ActualWidth){last=key;width=(int)sc.ActualWidth;draw();}};
  FormClosed+=(s,e)=>timer.Dispose();draw();timer.Start();

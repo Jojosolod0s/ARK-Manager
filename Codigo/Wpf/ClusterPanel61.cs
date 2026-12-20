@@ -14,9 +14,11 @@ partial class Manager { internal bool Working61=>busy; }
 partial class Servers43 {
  void ClusterPanel61(){
   bool editable=true;
-  if(copying||guiding57)return;
+  if(copying||guiding57||batch62)return;
   if(!Running("ArkAscendedServer")&&!Running("steamcmd"))Release532();
   var c=Cluster61.Load();bool done=false,dirty=false;
+  var title64=new TextBox{Text=c.Caption64,MaxLength=32,Width=310,Margin=new Thickness(6),Height=32};
+  title64.TextChanged+=(s,e)=>dirty=true;
   var rows=Col();var readers=new List<Action<Cluster61>>();var ticks=new List<Action>();
   var note=Txt51(c.Nodes.Count==0?"Sin clúster activo. Marca los mapas y guarda para aplicar los puertos sugeridos.":"Clúster guardado · "+c.Nodes.Count+" mapas. Inicia el origen desde Servidores y vuelve aquí para iniciar el destino.",13,cyan);
   note.TextWrapping=TextWrapping.Wrap;
@@ -72,7 +74,8 @@ partial class Servers43 {
   }
   var save=Act("Guardar clúster",()=>{
    try{if(Stop615.Any)return;Stopped();
-   var next=new Cluster61{Id=c.Id,Dinos=dinos.IsChecked==true,Items=items.IsChecked==true};
+   if(string.IsNullOrWhiteSpace(title64.Text))throw new IOException("Escribe un nombre para el clúster.");
+   var next=new Cluster61{Name=title64.Text.Trim(),Id=c.Id,Dinos=dinos.IsChecked==true,Items=items.IsChecked==true};
    foreach(var read in readers)read(next);next.Validate();foreach(var p in profiles.Where(x=>next.Find(x)!=null))Rcon614.Unique(p,next.Find(p).Rcon,profiles,next);
    if(!Confirm("Se actualizarán los permisos de transferencia y puertos RCON de los mapas seleccionados. Al quitar un mapa se restauran sus valores anteriores. ¿Guardar?"))return;
    Stopped();foreach(var profile62 in profiles)Forget62(profile62);next.Save(profiles.ToArray());
@@ -87,13 +90,13 @@ partial class Servers43 {
    if(!dirty||Confirm("¿Descartar los cambios sin guardar?"))done=true;
   }
   var body=Col(CloseHeader621(Txt51("Clúster bajo demanda",22,pale,true),"Clúster",Dismiss621),Txt51("Selecciona al menos dos instalaciones. RCON se activará automáticamente. Desmarca todas para desactivar el clúster."),
-   controls,Txt51("Playit.gg   /   Un túnel UDP por mapa hacia 127.0.0.1 y su puerto de juego. Mantén RCON privado.",12,muted),
+   Row(Txt51("Nombre del clúster",13,pale,true),title64),controls,Txt51("Playit.gg   /   Un túnel UDP por mapa hacia 127.0.0.1 y su puerto de juego. Mantén RCON privado.",12,muted),
    scroll,note,Row(save,Act("Detener clúster",async ()=>{
     try{note.Text=await StopMaps615(profiles.Where(x=>c.Find(x)!=null).ToArray(),true);}catch(Exception ex){note.Text=ex.Message;}
    }),Act("Abrir transferencias",()=>{Directory.CreateDirectory(Cluster61.Data);Server43.Explore(Cluster61.Data);})));
   body.Width=760;
   var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
-  void Tick(){var locked=Running("ArkAscendedServer")||Running("steamcmd")||Stop615.Any;editable=save.IsEnabled=controls.IsEnabled=!locked;foreach(var tick in ticks)tick();}
+  void Tick(){var locked=Running("ArkAscendedServer")||Running("steamcmd")||Stop615.Any;title64.IsEnabled=editable=save.IsEnabled=controls.IsEnabled=!locked;foreach(var tick in ticks)tick();}
   timer.Tick+=(s,e)=>Tick();Tick();timer.Start();
   try{Shell52.Overlay(FitDialog621(body),()=>done,Dismiss621);}finally{timer.Stop();Display();}
  }

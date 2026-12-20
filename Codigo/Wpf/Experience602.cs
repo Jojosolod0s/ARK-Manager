@@ -43,11 +43,11 @@ static partial class Shell52{
  internal static async void Boot602(Servers43 home){
  try{
  var history=Session602.Events();
- if(Data595.Installed60&&history.Length>0&&!history[0].Contains("Reparación")&&Session602.Read("Saludo")!=history[0]&&history[0].EndsWith(" → 6.3.2",StringComparison.Ordinal)){
+ if(Data595.Installed60&&history.Length>0&&!history[0].Contains("Reparación")&&Session602.Read("Saludo")!=history[0]&&history[0].EndsWith(" → 6.4.2",StringComparison.Ordinal)){
  bool done=false;
- var box=Col(Txt51("Bienvenido a ARK Manager 6.3.2",22,pale,true),Txt51(history[0],14,cyan,true),Txt51("Consulta Servidores → Panel → Inicio y versiones."),Txt51("La campana conserva los últimos 80 avisos. Desde la bandeja puedes"),Txt51("guardar el mundo y crear una copia."),Act("Continuar",()=>done=true,true));
+ var box=Col(Txt51("Bienvenido a ARK Manager 6.4.2",22,pale,true),Txt51(history[0],14,cyan,true),Txt51("Consulta Servidores → Panel → Inicio y versiones."),Txt51("La campana conserva los últimos 80 avisos. Desde la bandeja puedes"),Txt51("guardar el mundo y crear una copia."),Act("Continuar",()=>done=true,true));
  box.Width=555;Overlay(box,()=>done,()=>done=true);
- Session602.Set("Saludo",history[0]);Notify55("ARK Manager actualizado a 6.3.2");
+ Session602.Set("Saludo",history[0]);Notify55("ARK Manager actualizado a 6.4.2");
  }
  if(ending)return;
  home.Restore602();

@@ -116,7 +116,7 @@ partial class Manager {
  results.Items.AddRange(builtin);results.SelectedIndex=0;}
  void Finder(){
  Require(!busy,"Espera a que finalice la operación.");
- var prior=current;using(var f=new Form{Icon=AppIcon42.MainIcon,Text="Configuración de mods   /   6.3.2",BackColor=bg,ForeColor=Color.White,Font=Font,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(760,554),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
+ var prior=current;using(var f=new Form{Icon=AppIcon42.MainIcon,Text="Configuración de mods   /   6.4.2",BackColor=bg,ForeColor=Color.White,Font=Font,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(760,554),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
  current=new Panel{Dock=DockStyle.Fill,BackColor=panel};f.Controls.Add(current);try{
  L("Der Dino Finder   /   935408",19,15,700,15,37);L("GameUserSettings.ini    •    [DerDinoFinder]    •    Cambios con ASA detenido",19,60,710);
  string s=Core.Read(cfg);string[] ks={"MarkerLimit","ScanCooldown","ScanRange","UnlockLevel","IsAdminOnly","RestrictAdmins","DisableLevelFilter","DisableGenderFilter","DisableAgeFilter","DisableLevelOnMap","DisableDinoStats","DisableTracking"};
