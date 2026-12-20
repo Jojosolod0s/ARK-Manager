@@ -16,7 +16,7 @@ internal static class Multi62 {
   if(s.Length<1||s.Length>180||s.Any(char.IsControl)||s.IndexOfAny(new[]{'|',';','"','\u0060'})>=0)throw new IOException("Escribe un mensaje simple de 1 a 180 caracteres.");
   return s;
  }
- internal static string[] Groups={"Multiplicadores","Dificultad","Crianza","Mods y orden","Modo PvE/PvP","Permisos de administrador","Horario de copias","Reglas de Game.ini"};
+ internal static string[] Groups={"Multiplicadores","Dificultad","Crianza","Mods, nombres y orden","Modo PvE/PvP","Permisos de administrador","Horario de copias","Reglas de Game.ini"};
  internal static string CopyKeys(string src,string dst,string section,params string[] keys){
   foreach(string k in keys){
    if(Ini.Find(Ini.Rows(src),section,k).Count>1||Ini.Find(Ini.Rows(dst),section,k).Count>1)throw new IOException("Clave duplicada · "+k);
@@ -33,9 +33,10 @@ internal static class Multi62 {
   return dst;
  }
  internal static string Report(string[] before,string[] after){
-  var old=before.SelectMany(Ini.Rows).ToHashSet();var next=after.SelectMany(Ini.Rows).ToHashSet();
+  var old=before.Take(5).SelectMany(Ini.Rows).ToHashSet();var next=after.Take(5).SelectMany(Ini.Rows).ToHashSet();
+  string names=before.Skip(5).SequenceEqual(after.Skip(5))?"":"Nombres y alias de mods";
   string Format(string s)=>s.Contains('=')?s.Split('=')[0].Trim():"Permiso";
-  return string.Join(", ",old.Except(next).Concat(next.Except(old)).Where(x=>x.Length>0&&!x.StartsWith("[")).Select(Format).Distinct().Take(32));
+  return string.Join(", ",old.Except(next).Concat(next.Except(old)).Where(x=>x.Length>0&&!x.StartsWith("[")).Select(Format).Prepend(names).Where(v=>v!="").Distinct().Take(32));
  }
 }
 partial class Manager {
@@ -46,7 +47,40 @@ partial class Manager {
   if(GiB62>max62){max62=GiB62;try{Core.Write(Path.Combine(local41,"Pico62.txt"),max62.ToString(CultureInfo.InvariantCulture));}catch{}}
  }
  internal string History62=>Core.Read(history41);
- internal string[] Files62=>new[]{cfg,gi,meta,admin,prefs};
+ internal string[] Files62=>new[]{cfg,gi,meta,admin,prefs,cacheFile,aliasFile};
+ static Dictionary<string,string> Names624(string text){
+  var dict=new Dictionary<string,string>();
+  foreach(var line in Ini.Rows(text)){
+   var fields=line.Split('\t');
+   if(fields.Length!=2||!IsId41(fields[0]))continue;
+   var name=CleanName(fields[1]);
+   if(name.Length>0&&!Ini.Eq(name,"Nombre pendiente"))dict[fields[0]]=name;
+  }
+  return dict;
+ }
+ static string Pack624(Dictionary<string,string> dict)=>string.Join("\r\n",dict.OrderBy(x=>x.Key).Select(x=>x.Key+"\t"+CleanName(x.Value)));
+ internal string[] Source624(){
+  var data=Read62();
+  var saved=Names624(data[5]);
+  foreach(var item in modNames)if(IsId41(item.Key)&&CleanName(item.Value)!=""&&!Ini.Eq(CleanName(item.Value),"Nombre pendiente"))saved[item.Key]=item.Value;
+  data[5]=Pack624(saved);
+  return data;
+ }
+ internal static void SyncNames624(string[] src,string[] dst){
+  var names=Names624(src[5]);var custom=Names624(src[6]);
+  var cache=Names624(dst[5]);var local=Names624(dst[6]);
+  var order=Ini.Read(src[2],"ASA","Order41","");
+  var active=Ini.Read(src[2],"ASA","Mods","");
+  foreach(var key in (active+","+order).Split(',')){
+   var id=key.Trim().TrimStart('-');if(!IsId41(id))continue;
+   bool known=names.TryGetValue(id,out var title);
+   if(known)cache[id]=title;
+   if(custom.TryGetValue(id,out var alias))local[id]=alias;
+   else if(known)local.Remove(id);
+  }
+  if(Pack624(cache)!=Pack624(Names624(dst[5])))dst[5]=Pack624(cache);
+  if(Pack624(local)!=Pack624(Names624(dst[6])))dst[6]=Pack624(local);
+ }
  internal string[] Read62()=>Files62.Select(Core.Read).ToArray();
  internal (string[] old,string[] next) Preview62(string[] src,bool[] flags){
   Idle();Require(!Dirty62&&!busy&&!Stop615.Pending(profile),"Guarda antes los cambios pendientes de "+Name52+".");
@@ -58,6 +92,7 @@ partial class Manager {
   if(flags[3]){
    Require(src[2]!=""&&old[2]!="","Falta la configuración de mods.");
    n[2]=Multi62.CopyKeys(src[2],n[2],"ASA","Mods","Order41");
+   SyncNames624(src,n);
   }
   if(flags[4])n[0]=Multi62.CopyKeys(src[0],n[0],ss,"ServerPVE");
   if(flags[5])n[3]=src[3];
@@ -68,12 +103,18 @@ partial class Manager {
  internal void Apply62(string[] old,string[] n){
   Idle();Require(!Dirty62&&!busy&&!Stop615.Pending(profile),"Destino ocupado.");
   var files=Files62;
-  Require(Read62().SequenceEqual(old),"Los datos cambiaron. Vuelve a comparar.");
+  Require(Read62().Take(n[5]!=old[5]||n[6]!=old[6]?7:5).SequenceEqual(old.Take(n[5]!=old[5]||n[6]!=old[6]?7:5)),"Los datos cambiaron. Vuelve a comparar.");
   var history=Path.Combine(root,"HistorialINI","Multi62",Guid.NewGuid().ToString("N"));
   Directory.CreateDirectory(history);var completed=new Stack<int>();
   try{for(int i=0;i<n.Length;i++)if(n[i]!=old[i]){
    Idle();Core.Write(Path.Combine(history,i+".txt"),old[i]);Core.Write(files[i],n[i]);completed.Push(i);
   }}catch{foreach(int i in completed)Core.Write(files[i],old[i]);throw;}
+  if(n[5]!=old[5]||n[6]!=old[6]){
+   generation++;
+   foreach(var pair in Names624(n[5]))modNames[pair.Key]=pair.Value;
+   aliases.Clear();ReadNames(aliasFile,aliases);
+   checked411.Clear();mods.Invalidate();
+  }
   LoadSettings();LoadPrefs();Schedule();
  }
  internal async Task Action62(string action,string value=""){

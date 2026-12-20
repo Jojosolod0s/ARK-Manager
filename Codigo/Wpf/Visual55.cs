@@ -37,13 +37,13 @@ static class Look55{
  if(!OperatingSystem.IsWindowsVersionAtLeast(10,0,22621))return;
  void Apply(){
  var h=new System.Windows.Interop.WindowInteropHelper(w).Handle;if(h==IntPtr.Zero)return;
- int mode=picks[5]+1;
+ int mode=w.WindowState==WindowState.Maximized?1:picks[5]+1;
  if(DwmSetWindowAttribute(h,38,ref mode,4)!=0)return;
  bool glass=mode>1;
  w.Background=frame.Background=glass?Brushes.Transparent:Ink("#24252A");
  System.Windows.Interop.HwndSource.FromHwnd(h).CompositionTarget.BackgroundColor=glass?Colors.Transparent:((SolidColorBrush)Ink("#24252A")).Color;
  if(frame.Children[0] is Panel b)b.Background=glass?new SolidColorBrush(Color.FromArgb(165,24,27,33)):Ink("#202125");}
- w.SourceInitialized+=(o,e)=>Apply();Changed+=Apply;}
+ w.SourceInitialized+=(o,e)=>Apply();w.StateChanged+=(o,e)=>{if(w.WindowState!=WindowState.Minimized)Apply();};Changed+=Apply;}
  internal static void Settings(){
  var names=new[]{"Tema","Animaciones","Escala solicitada","Menú lateral","Densidad del menú","Fondo de la barra · Windows 11","Fondo de consola"};
  var form=Col(Txt51("Apariencia y cierre",21,pale,true),Txt51("Los cambios se aplican al guardar.",12,muted));

@@ -47,7 +47,7 @@ partial class Manager {
  internal static string EmbedD(int index,string desc,string role,bool board){
  bool ping=!board&&index==2&&SnowD(role);
  string marker=new[]{"🔴","🟡","🟢","🟠","🔴","🟢","🔵","🟠","💾","📦","✅"}[index];
- return "{\"content\":"+QuoteD(ping?"<@&"+role+">":"")+",\"allowed_mentions\":{\"parse\":[],\"roles\":["+(ping?QuoteD(role):"")+"]},\"embeds\":[{\"title\":"+QuoteD(marker+"  ARK Survival Ascended  ·  "+choicesD[index])+",\"description\":"+QuoteD(desc)+",\"color\":"+colorsD[index]+",\"footer\":{\"text\":"+QuoteD(board?"ARK Manager 6.2 • Última lectura • Si pasan 2 min, comprueba el panel":"ARK Manager 6.2")+"},\"timestamp\":\""+DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ",System.Globalization.CultureInfo.InvariantCulture)+"\"}]}";}
+ return "{\"content\":"+QuoteD(ping?"<@&"+role+">":"")+",\"allowed_mentions\":{\"parse\":[],\"roles\":["+(ping?QuoteD(role):"")+"]},\"embeds\":[{\"title\":"+QuoteD(marker+"  ARK Survival Ascended  ·  "+choicesD[index])+",\"description\":"+QuoteD(desc)+",\"color\":"+colorsD[index]+",\"footer\":{\"text\":"+QuoteD(board?"ARK Manager 6.3.2 • Última lectura • Si pasan 2 min, comprueba el panel":"ARK Manager 6.3.2")+"},\"timestamp\":\""+DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ",System.Globalization.CultureInfo.InvariantCulture)+"\"}]}";}
  internal static string JoinTextD(string addr,bool publish){
  if(!publish||!Regex.IsMatch(addr??"",@"\A[a-zA-Z0-9.-]{1,200}:[0-9]{1,5}\z"))return "";
  int port=int.Parse(addr.Split(':')[1]);return port>0&&port<65536?"\n\n**Conexión**\n```\nopen "+addr+"\n```":"";}
@@ -125,7 +125,7 @@ partial class Manager {
  if(ServicePointManager.SecurityProtocol!=SecurityProtocolType.SystemDefault&&(ServicePointManager.SecurityProtocol&SecurityProtocolType.Tls12)==0)
  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
  var req=(HttpWebRequest)WebRequest.Create(EndpointD(url,id));req.Method=id==""?"POST":"PATCH";
- req.ContentType="application/json; charset=utf-8";req.AllowAutoRedirect=false;req.Timeout=req.ReadWriteTimeout=15000;req.UserAgent="ARKManager/6.2";
+ req.ContentType="application/json; charset=utf-8";req.AllowAutoRedirect=false;req.Timeout=req.ReadWriteTimeout=15000;req.UserAgent="ARKManager/6.3.2";
  req.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;
  req.ServicePoint.Expect100Continue=false;
  byte[] bytes=Encoding.UTF8.GetBytes(body);req.ContentLength=bytes.Length;

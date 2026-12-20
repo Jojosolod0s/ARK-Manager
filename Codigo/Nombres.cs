@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -84,7 +83,7 @@ partial class Manager {
  if(looking){again=true;forceNext|=force;return;}
  var all=mods.Items.Cast<string>().ToArray();
  if(all.Length==0){Label411("Lista vacía. Añade un ID para buscar su nombre.");return;}
- var key=sessionKey;int version=generation;looking=true;string issue="";
+ ReadShared63();var key=sessionKey;int version=generation;looking=true;string issue="";
  try{
  Label411("Consultando nombres de mods…");
  string[] ids=all.Where(i=>force||!modNames.ContainsKey(i)).ToArray();
@@ -103,9 +102,9 @@ partial class Manager {
  mods.Invalidate();
  }catch(Exception e){if(IsDisposed||generation!=version)return;issue=Explain411(e);break;}}
  if(IsDisposed||generation!=version)return;
- if(local.Count>0||key!=""&&pending.Length>0)try{WriteNames(cacheFile,modNames);}catch{issue="No se pudo guardar la caché local.";}
+ if(local.Count>0||key!=""&&pending.Length>0)try{WriteNames(cacheFile,modNames);Share63();}catch{issue="No se pudo guardar la caché local.";}
  int total=all.Count(id=>aliases.ContainsKey(id)||modNames.ContainsKey(id));
- Label411(total+" / "+all.Length+" con nombre. "+(issue!=""?issue:key==""?"Sin clave. Usa Catálogo o doble clic para asignar un nombre.":total==all.Length?"Nombres disponibles.":"Revisa los ID o asigna un nombre con doble clic."));
+ Label411(total+" / "+all.Length+" con nombre. "+(issue!=""?issue:key==""?"Usa CurseForge o doble clic para asignar un nombre.":total==all.Length?"Nombres disponibles.":"Revisa los ID o asigna un nombre con doble clic."));
  }catch(Exception ex){if(!IsDisposed)Label411(Explain411(ex));}
  finally{looking=false;if(again&&!IsDisposed){bool run=forceNext;again=forceNext=false;Resolve411(run);}}
  }

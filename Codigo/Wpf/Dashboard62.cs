@@ -54,11 +54,11 @@ partial class Servers43 {
  internal void Dashboard62(int tab=0){
   if(copying)return;
   var servers=All62.ToArray();var checks=new Dictionary<Server43,CheckBox>();
-  var top=Row();var body=Col();var header=Txt51("",15,cyan,true);
+  var top=new WrapPanel();var body=Col();var header=Txt51("",15,cyan,true);
   var message=Txt51("",12,muted);message.TextWrapping=TextWrapping.Wrap;message.MaxHeight=62;
   var area=Scroll(body);area.Height=Math.Min(450,Math.Max(275,SystemParameters.WorkArea.Height-335));
   var buttons=new WrapPanel();var extra=Col();bool done=false;Action after=null,refresh=null;
-  var shell=Col(top,header,extra,area,buttons,message);shell.Width=925;
+  var shell=Col(CloseHeader621(top,"Vista general",()=>done=true),header,extra,area,buttons,message);shell.Width=925;
   Server43[] ChosenMaps()=>servers.Where(p=>marked62.Contains(p.Exe)).ToArray();
   void Open(Server43 p,int route,int terminal=0){after=()=>Shell52.OpenMap62(p,route,terminal);done=true;}
   TextBox Field(string s,int w)=>new TextBox{Text=s,Width=w,Height=32,Margin=new Thickness(4)};
@@ -77,7 +77,7 @@ partial class Servers43 {
   void Page(int n){
    tab=n;top.Children.Clear();body.Children.Clear();buttons.Children.Clear();extra.Children.Clear();checks.Clear();refresh=null;message.Text="";
    for(int i=0;i<labels62.Length;i++){int j=i;top.Children.Add(Act(labels62[i],()=>Page(j),j==tab));}
-   top.Children.Add(Act("Cerrar",()=>done=true));
+
    header.Text=labels62[tab];
    if(servers.Length==0){body.Children.Add(Txt51("Crea o vincula una instalación independiente desde Servidores."));return;}
    if(tab==0){
@@ -175,14 +175,14 @@ partial class Servers43 {
      var src=servers[source.SelectedIndex];var flags=groups.Select(x=>x.IsChecked==true).ToArray();
      if(!flags.Any(x=>x))throw new IOException("Marca al menos una categoría.");
      var dest=ChosenMaps().Where(x=>x!=src).ToArray();if(dest.Length==0)throw new IOException("Marca los destinos.");
-     var data=Get62(src).Read62();
+     var data=Get62(src).Source624();
      var plans=dest.Select(x=>(p:x,plan:Get62(x).Preview62(data,flags))).ToArray();
      var report=string.Join("\n",plans.Select(v=>v.p.Name+" · "+Multi62.Report(v.plan.old,v.plan.next)));
      body.Children.Clear();var preview=Txt51(report);preview.TextWrapping=TextWrapping.Wrap;body.Children.Add(preview);
-     if(!Confirm("Origen "+src.Name+" · Se reemplazarán las categorías seleccionadas con sus valores guardados.\n"+report+"\n¿Aplicar?"))return;
+     if(!Confirm((flags[3]?"Los nombres conocidos del origen reemplazarán los nombres y alias del destino.\n":"")+"Origen "+src.Name+" · Se reemplazarán las categorías seleccionadas con sus valores guardados.\n"+report+"\n¿Aplicar?"))return;
      foreach(var item in plans){Get62(item.p).Apply62(item.plan.old,item.plan.next);body.Children.Add(Txt51("Aplicado · "+item.p.Name,13,cyan));}
     },true);
-    message.Text="Se excluyen mapa, rutas, puertos, claves, webhook y mundos. Los mods se copian por ID. Las reglas cubren criaturas, engramas, objetos y daños.";
+    message.Text="Se excluyen mapa, rutas, puertos, claves, webhook y mundos. Se copian nombres y alias por ID. Las reglas cubren criaturas, engramas, objetos y daños.";
    }else{
     DiscordSettings62(body,servers);
    }
@@ -191,7 +191,7 @@ partial class Servers43 {
   Page(tab);
   var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
   timer.Tick+=(o,e)=>{try{if(Shell52.FleetTop62)refresh?.Invoke();}catch(Exception ex){Error(ex);}};
-  timer.Start();try{Shell52.Overlay(shell,()=>done,()=>done=true);}finally{timer.Stop();}
+  timer.Start();try{Shell52.Overlay(FitDialog621(shell),()=>done,()=>done=true);}finally{timer.Stop();}
   after?.Invoke();
  }
 }

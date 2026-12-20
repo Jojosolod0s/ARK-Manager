@@ -89,7 +89,7 @@ partial class Servers43:Form {
  internal Servers43():this(Server43.Read(File.Exists(catalog)?catalog:Path.Combine(Path.GetDirectoryName(catalog),"Servidores.tsv"))){
  if(!File.Exists(catalog)&&profiles.Count>0)Server43.Store(catalog,profiles);}
  internal Servers43(List<Server43> servers){
- profiles=servers;Text="ARK Manager 6.2   /   Servidores";Icon=AppIcon42.MainIcon;Font=new Font("Segoe UI",10);BackColor=navy;ForeColor=Color.White;
+ profiles=servers;Text="ARK Manager 6.3.2   /   Servidores";Icon=AppIcon42.MainIcon;Font=new Font("Segoe UI",10);BackColor=navy;ForeColor=Color.White;
  Setup50();RefreshList(0);Init62();
  if(!Running("ArkAscendedServer")&&!Running("steamcmd"))try{
   var notes=Rcon614.Assign(profiles,Cluster61.Load(),System.Net.NetworkInformation.IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Select(x=>x.Port));
@@ -139,7 +139,7 @@ partial class Servers43:Form {
  if(parked!=null&&parked.Selected532==Pick())Release532();
  var p=Pick();string name=NamePrompt("Renombrar perfil",p.Name,"Solo cambia el nombre en este selector. La carpeta y la partida se conservan.");
  if(name!=null)Commit(p,p.With(name,p.Home));}
- bool Confirm(string msg){return MessageBox.Show(this,msg,"ARK Manager 6.2",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;}
+ bool Confirm(string msg){return MessageBox.Show(this,msg,"ARK Manager 6.3.2",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;}
  void Unlink(){var p=Pick();Stopped();if(Cluster61.Load().Find(p)!=null)throw new IOException("Quita el mapa del clúster primero.");Release532();
  
  if(Confirm("¿Quitar "+p.Name+" del selector? Todos sus archivos permanecerán en "+p.Root)){

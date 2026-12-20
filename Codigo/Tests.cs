@@ -23,6 +23,45 @@ class Tests{
  bool failed=false;try{var s=Core.Command(port,key,"ListPlayers",c=>{});Assert(Core.Id(Core.Players(s).Single())==id,"EOS");}catch(Exception){if(valid)throw;failed=true;}
  job.Wait();listener.Stop();Assert(failed!=valid,"auth result");}
  public static void Main(){
+ foreach(var size632 in new[]{(1717,942),(1117,739),(1717,942),(1117,739),(1250,739),(997,690)}){
+  var fitted632=WorkArea631.Client(size632.Item1,size632.Item2,true);
+  Assert(fitted632.Width-184<=size632.Item1-3&&fitted632.Height<=size632.Item2-3,"Área de servidor "+size632);
+ }
+ Assert(WorkArea631.Scale(1117,739,1114,736)==1,"Sin reducción si cabe");
+ Assert(WorkArea631.Scale(1117,739,1118,740)<1,"Compensar redondeo");
+ Assert(WorkArea631.Scale(1117,739,1114,1100)==1,"Conservar desplazamiento necesario");
+ Assert(WorkArea631.Bounds(0,0,0,0,1920,1032)==(0,0,1920,1032),"Barra inferior");
+ Assert(WorkArea631.Bounds(-1920,0,-1872,0,0,1080)==(48,0,1872,1080),"Monitor izquierdo con barra lateral");
+ Assert(WorkArea631.Bounds(1920,-120,1920,-80,4480,1320)==(0,40,2560,1400),"Segundo monitor con barra superior");
+ Assert(WorkArea631.Zoom(1260)<WorkArea631.Zoom(1850),"Zoom adaptable al maximizar");
+ Assert(WorkArea631.Zoom(3840)==1&&WorkArea631.Zoom(420)==0.5,"Límites del zoom automático");
+ {
+ var web63=Manager.Search63("  Dino & Spy+ñ ");
+ Assert(Manager.Allowed63(web63)&&web63.EndsWith("Dino%20%26%20Spy%2B%C3%B1"),"Consulta ASA con caracteres especiales");
+ foreach(var url63 in new[]{"http://curseforge.com/ark-survival-ascended/","https://www.curseforge.com.fake.org/ark-survival-ascended/","file:///C:/Windows","https://curseforge.com/minecraft/mods","https://abc@www.curseforge.com/ark-survival-ascended/mods/a"})Assert(!Manager.Allowed63(url63),"Limitar navegación al catálogo ASA");
+ Assert(Manager.Title63("https://www.curseforge.com/ark-survival-ascended/mods/der-dino-finder","Der Dino Finder - ARK Survival Ascended Mods - CurseForge")=="Der Dino Finder","Título de la ficha");
+ Assert(Manager.Title63(web63,"Search")=="","Evitar guardar el título del buscador");
+ var shared63=new System.Collections.Generic.Dictionary<string,string>{{"1","Local"}};
+ Manager.Merge63(shared63,"1\tOtro\n2\tNombre ñ\n3\tNombre pendiente\nbad\tNo");
+ Assert(shared63.Count==2&&shared63["1"]=="Local"&&shared63["2"]=="Nombre ñ","Compartir nombres sin reemplazar los existentes");
+ }
+
+ {
+  var ids624="947033,950914,1166819,1019389,935408,1121846,1143315,929713";
+  string[] a624={"","","[ASA]\r\nMods="+ids624+"\r\nOrder41="+ids624+",-555","","",
+   string.Join("\r\n",ids624.Split(',').Select(id=>id+"\tMod "+id))+"\r\n555\tEn pausa\r\n777\tFuera","950914\tTeletransportador ñ"};
+  var b624=a624.ToArray();b624[5]="947033\tA\r\n935408\tB";b624[6]="947033\tAnterior\r\n888\tOtro";
+  var prior624=b624.ToArray();
+  Manager.SyncNames624(a624,b624);
+  Assert(ids624.Split(',').All(id=>b624[5].Contains(id+"\tMod "+id)),"8 nombres con los mismos 8 ID");
+  Assert(b624[6].Contains("Teletransportador ñ")&&!b624[6].Contains("Anterior"),"Alias del origen y caracteres especiales");
+  Assert(b624[5].Contains("En pausa")&&!b624[5].Contains("Fuera")&&b624[6].Contains("Otro"),"Mods pausados y datos ajenos");
+  Assert(Multi62.Report(prior624,b624).Contains("Nombres")&&prior624.Take(5).SequenceEqual(b624.Take(5)),"Solo cambian nombres");
+  var snapshot624=b624.ToArray();Manager.SyncNames624(a624,b624);
+  Assert(snapshot624.SequenceEqual(b624),"Sincronización de nombres repetible");
+  a624[5]="950914\tNombre pendiente";a624[6]="";Manager.SyncNames624(a624,b624);
+  Assert(snapshot624.SequenceEqual(b624),"Conservar nombres si faltan en el origen");
+ }
  {
  string src="[ASA]\r\nMods=42\r\nOrder41=42\r\nMap=X\r\nServerAdminPassword=secret";
  string dst="[ASA]\r\nMods=10\r\nMap=Y\r\nPort=7779\r\nServerAdminPassword=old";
@@ -123,7 +162,7 @@ class Tests{
  Assert(denied614&&seen614.Result==-1,"Bloqueo antes de enviar contraseña o DoExit");
  if(OperatingSystem.IsWindows())Assert(owner614,"Identificar PID real en Windows");
  }finally{probe614.Stop();}
- Assert(!Update60.Newer("v6.2")&&!Update60.Newer("v6.1.5")&&!Update60.Newer("v6.1.4")&&!Update60.Newer("v6.1.3")&&!Update60.Newer("v6.1.2")&&!Update60.Newer("v6.1.1")&&!Update60.Newer("v6.1")&&!Update60.Newer("v6.1.0")&&Update60.Newer("v6.2.1"),"Actualizador 6.1");
+ Assert(!Update60.Newer("v6.3.2")&&!Update60.Newer("v6.3.1")&&!Update60.Newer("v6.3")&&!Update60.Newer("v6.2.4")&&!Update60.Newer("v6.2.3")&&!Update60.Newer("v6.2.2")&&!Update60.Newer("v6.2.1")&&!Update60.Newer("v6.2")&&!Update60.Newer("v6.1.5")&&!Update60.Newer("v6.1.4")&&!Update60.Newer("v6.1.3")&&!Update60.Newer("v6.1.2")&&!Update60.Newer("v6.1.1")&&!Update60.Newer("v6.1")&&!Update60.Newer("v6.1.0")&&Update60.Newer("v6.3.3"),"Actualizador 6.1");
  var base612=new Ports612(7777,27020);
  var free612=Ports612.Suggest(new[]{base612});
  Assert(free612.Udp==7779&&free612.Rcon==27021,"Sugerir segundo mapa independiente");
@@ -316,7 +355,7 @@ class Tests{
  Assert(Session602.Clean(dir602,today602)==1&&File.Exists(recent602)&&Session602.Clean(dir602,today602)==0,"Respetar plazo de siete días y limpieza repetida");
  }finally{if(Directory.Exists(dir602))Directory.Delete(dir602,true);}
  Assert(Update60.Default=="Jojosolod0s/ARK-Manager"&&Update60.Valid(Update60.Default),"Repositorio predeterminado 6.0.1");
- Assert(!Update60.Newer("v6.0.1")&&!Update60.Newer("v6.0.1.0")&&!Update60.Newer("v6.0.2")&&!Update60.Newer("v6.0.3")&&Update60.Newer("v6.2.1"),"Comparación de versión inicial y siguiente");
+ Assert(!Update60.Newer("v6.0.1")&&!Update60.Newer("v6.0.1.0")&&!Update60.Newer("v6.0.2")&&!Update60.Newer("v6.0.3")&&Update60.Newer("v6.3.3"),"Comparación de versión inicial y siguiente");
  Assert(Update60.Snoozed("u/repo|v6.1|200","u/repo","v6.1",199)&&!Update60.Snoozed("u/repo|v6.1|200","u/repo","v6.1",200),"Vencimiento del aplazamiento");
  Assert(!Update60.Snoozed("u/repo|v6.1|200","u/repo","v6.2",199)&&!Update60.Snoozed("u/repo|v6.1|200","x/repo","v6.1",199),"Avisos independientes por versión y repositorio");
  Assert(Update60.Notes("{\"body\":\"Mejoras de estabilidad\"}")=="Mejoras de estabilidad"&&Update60.Notes("{}").Length>0,"Notas de versión opcionales");
@@ -327,10 +366,10 @@ class Tests{
  }finally{File.Delete(f601);}
  Assert(Update60.Valid("equipo/ark-panel")&&!Update60.Valid("repo/../mal")&&!Update60.Valid("https://github.com/a/b"),"Validación del repositorio");
  Assert(!Update60.Newer("v6.0")&&!Update60.Newer("6.0.0")&&!Update60.Newer("5.9.5"),"No ofrecer regresión ni actualización idéntica");
- Assert(Update60.Newer("6.2.1")&&Update60.Newer("v6.10"),"Detectar una versión posterior");
- var json60="{\"tag_name\":\"v6.3\",\"assets\":[{\"name\":\"ARKManager_Setup_6.3.exe\",\"digest\":\"sha256:"+new string('b',64)+"\"}]}";
- Assert(Update60.Read(json60).name=="ARKManager_Setup_6.3.exe","Seleccionar el instalador de la versión indicada");
- Assert(Update60.Read(json60.Replace("sha256:","")).name==""&&Update60.Read(json60.Replace("_6.3","_6.4")).name=="","No descargar un instalador sin digest o de otra versión");
+ Assert(Update60.Newer("6.3.3")&&Update60.Newer("v6.10"),"Detectar una versión posterior");
+ var json60="{\"tag_name\":\"v6.3.3\",\"assets\":[{\"name\":\"ARKManager_Setup_6.3.3.exe\",\"digest\":\"sha256:"+new string('b',64)+"\"}]}";
+ Assert(Update60.Read(json60).name=="ARKManager_Setup_6.3.3.exe","Seleccionar el instalador de la versión indicada");
+ Assert(Update60.Read(json60.Replace("sha256:","")).name==""&&Update60.Read(json60.Replace("_6.3.3","_6.4")).name=="","No descargar un instalador sin digest o de otra versión");
  bool bad60=false;try{Update60.Newer("6.1/extra");}catch(IOException){bad60=true;}Assert(bad60,"Rechazar etiquetas inválidas");
  var work595=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
  try{

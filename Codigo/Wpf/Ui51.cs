@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
+// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.Linq;
 using System.Windows;
@@ -10,6 +10,17 @@ using System.Windows.Input;
 using F=Model52;
 
 static class Ui51 {
+ internal static Viewbox FitDialog621(FrameworkElement panel)=>new Viewbox{Child=panel,MaxWidth=panel.Width,Stretch=Stretch.Uniform,StretchDirection=StretchDirection.DownOnly};
+ internal static DockPanel Heading621(UIElement content,UIElement right){
+  var line=new DockPanel();
+  DockPanel.SetDock(right,Dock.Right);line.Children.Add(right);line.Children.Add(content);return line;
+ }
+ internal static DockPanel CloseHeader621(UIElement content,string name,Action dismiss){
+  var x=Act("×",dismiss);x.Width=36;x.Height=34;x.MinWidth=0;x.Padding=new Thickness(0);
+  x.FontSize=21;x.VerticalAlignment=VerticalAlignment.Top;x.ToolTip="Cerrar "+name;
+  System.Windows.Automation.AutomationProperties.SetName(x,"Cerrar "+name);
+  return Heading621(content,x);
+ }
  internal const string cyan="#42C6FF", muted="#B5BBCB", pale="#F2F5FC";
  static readonly System.Collections.Generic.Dictionary<string,Brush> colors=new();
  internal static Brush Ink(string s){

@@ -51,14 +51,14 @@ partial class Servers43 {
  BackColor=Color.FromArgb(36,37,42);DoubleBuffered=true;
  list=new ListBox{Visible=false};Controls.Add(list);list.SelectedIndexChanged+=(a,e)=>{if(!building)Display();};
  side=Area(this,0,0,188,Height,navy);Txt(side,"ARK Manager",16,12,168,36,15,Color.White);
- Txt(side,"Centro de control   /   6.2",17,48,164,25,9,mint);
+ Txt(side,"Centro de control   /   6.3.2",17,48,164,25,9,mint);
  Txt(side,"ADMINISTRACIÓN",16,88,160,23,8,dim);
  Btn(side,"Gestión de servidores",10,118,168,()=>{rows=false;Display();}).ForeColor=mint;
  enter=Btn(side,"Resumen del servidor",10,159,168,()=>Open(false));
  Btn(side,"Local y Playit.gg",10,200,168,()=>Open(false,7));
  Btn(side,"Crear servidor",10,241,168,CreateMenu,true);
  Txt(side,"PERFIL SELECCIONADO",16,297,161,22,8,dim);
- Btn(side,"Opciones del perfil",10,328,168,More);
+ Btn(side,"Opciones del perfil",10,328,168,()=>More(null));
  Btn(side,"Abrir carpeta",10,369,168,()=>Server43.Explore(Pick().Root));
  health=Txt(side,"",16,430,160,124,9,dim);
  top=Area(this,208,14,980,144,panel);
@@ -78,12 +78,13 @@ partial class Servers43 {
  FormClosing+=(o,e)=>{if(copying)e.Cancel=true;};
  var timer=new Timer{Interval=4500};timer.Tick+=(o,e)=>{if(Visible&&!copying&&Enabled&&fingerprint!=Stamp())Display();};timer.Start();FormClosed+=(a,e)=>timer.Dispose();}
  string Stamp(){var all=Process.GetProcessesByName("ArkAscendedServer");try{return (all.Length>0)+"|"+Running("steamcmd")+"|"+(Running("playitd")||Running("playit")||Running("playit-gg"))+"|"+string.Join(",",all.Select(a=>a.Id).OrderBy(i=>i));}finally{foreach(var a in all)a.Dispose();}}
- void Popup(params object[] args){
+ void PopupAt622(System.Windows.FrameworkElement anchor,params object[] args){
  var m=new ContextMenuStrip{BackColor=panel,ForeColor=Color.White,Font=Font,ShowImageMargin=false};
  for(int i=0;i<args.Length;i+=2){Action fn=(Action)args[i+1];m.Items.Add((string)args[i],null,(o,e)=>{try{fn();}catch(Exception ex){Warn(ex.Message);}});}
- m.Closed+=(o,e)=>BeginInvoke(new Action(()=>m.Dispose()));m.Show();}
- void CreateMenu(){Popup("Duplicar instalación",(Action)(()=>DuplicateServer()),"Nuevo con SteamCMD",(Action)(()=>Add(false)),"Vincular existente",(Action)(()=>Add(true)));}
- void More(){Pick();Popup("Renombrar",(Action)RenameProfile,"Cambiar ruta",(Action)(()=>Change(false)),"Copiar a…",(Action)(()=>Change(true)),"Duplicar servidor",(Action)(()=>DuplicateServer()),"Desvincular",(Action)Unlink,"Eliminar servidor",(Action)(()=>Remove571(Pick())));}
+ m.Closed+=(o,e)=>BeginInvoke(new Action(()=>m.Dispose()));if(anchor==null)m.Show();else m.ShowAt(anchor);}
+ void CreateMenu()=>CreateMenu(null);
+ void CreateMenu(System.Windows.FrameworkElement anchor){PopupAt622(anchor,"Duplicar instalación",(Action)(()=>DuplicateServer()),"Nuevo con SteamCMD",(Action)(()=>Add(false)),"Vincular existente",(Action)(()=>Add(true)));}
+ void More(System.Windows.FrameworkElement anchor){Pick();PopupAt622(anchor,"Renombrar",(Action)RenameProfile,"Cambiar ruta",(Action)(()=>Change(false)),"Copiar a…",(Action)(()=>Change(true)),"Duplicar servidor",(Action)(()=>DuplicateServer()),"Desvincular",(Action)Unlink,"Eliminar servidor",(Action)(()=>Remove571(Pick())));}
  bool Live50(Server43 s){
  try{if(s.ActiveKey!=s.Key)return false;
  foreach(var p in Process.GetProcessesByName("ArkAscendedServer"))using(p)if(Server43.Same(p.MainModule.FileName,s.Exe))return true;}catch{}return false;}

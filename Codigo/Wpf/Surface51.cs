@@ -1,4 +1,3 @@
-﻿// SPDX-License-Identifier: GPL-3.0-only
 using System;
 using System.IO;
 using System.Linq;
@@ -29,6 +28,26 @@ sealed partial class Surface51 {
  readonly F.Form form;
  readonly Manager manager;
  readonly Canvas page=new Canvas();
+ readonly Grid viewport;
+ readonly ScrollViewer outer;
+ readonly ScaleTransform fit632=new ScaleTransform();
+ void Measure632(){
+  if(!viewport.IsVisible||viewport.ActualWidth<10||viewport.ActualHeight<10)return;
+  if(form is Manager||form is Editor||form.ClientSize.Width>=900)
+   form.ClientSize=WorkArea631.Client(viewport.ActualWidth,viewport.ActualHeight,form is Manager);
+ }
+ void Scroll632(){
+  double w=viewport.ActualWidth,h=viewport.ActualHeight;
+  if(w<=0||h<=0)return;
+  double ratio=WorkArea631.Scale(w,h,right,bottom);
+  if(Math.Abs(fit632.ScaleX-ratio)>0.000001)fit632.ScaleX=fit632.ScaleY=ratio;
+  bool fits=right*ratio<=w&&bottom*ratio<=h;
+  var mode=fits?ScrollBarVisibility.Disabled:ScrollBarVisibility.Auto;
+  if(outer.HorizontalScrollBarVisibility!=mode||outer.VerticalScrollBarVisibility!=mode){
+   if(fits)outer.ScrollToHome();
+   outer.HorizontalScrollBarVisibility=mode;outer.VerticalScrollBarVisibility=mode;
+  }
+ }
  readonly F.Timer timer=new F.Timer{Interval=180};
  readonly Dictionary<F.Control,Entry> views=new();
  readonly HashSet<F.Control> seen=new();
@@ -38,8 +57,10 @@ sealed partial class Surface51 {
  sealed class Entry {internal FrameworkElement view;internal Action refresh;internal bool secret;}
  internal Surface51(F.Form window,Grid root){
  form=window;manager=form as Manager??form.Owner as Manager;
- var scroll=Scroll(page);scroll.HorizontalScrollBarVisibility=ScrollBarVisibility.Auto;root.Children.Add(scroll);
- root.SizeChanged+=(o,e)=>{if(root.IsVisible){Shell52.Fit();Refresh();}};
+ viewport=root;page.LayoutTransform=fit632;
+ outer=Scroll(page);outer.HorizontalScrollBarVisibility=ScrollBarVisibility.Auto;root.Children.Add(outer);
+ root.IsVisibleChanged+=(o,e)=>{if(root.IsVisible)Refresh();};
+ root.SizeChanged+=(o,e)=>{if(root.IsVisible)Refresh();};
  if(window is Manager model){model.Refresh551=()=>{if(!reading)Refresh();};}
  timer.Tick+=(o,e)=>Refresh();form.FormClosed+=(o,e)=>timer.Dispose();
  Refresh();timer.Start();}
@@ -49,11 +70,11 @@ sealed partial class Surface51 {
  if(reading||form.IsDisposed||!form.Visible||!form.Enabled||form.WindowState==F.FormWindowState.Minimized)return;
  reading=true;
  try{
- Prepare53();seen.Clear();right=bottom=0;Walk(form,form is Manager?-184:0,0,0);Layout51();
+ Measure632();Prepare53();seen.Clear();right=bottom=0;Walk(form,form is Manager?-184:0,0,0);Layout51();
  foreach(var kv in views.ToArray())if(!seen.Contains(kv.Key)){
  kv.Value.view.Visibility=Visibility.Collapsed;
  if(kv.Key.IsDisposed){page.Children.Remove(kv.Value.view);views.Remove(kv.Key);}}
- page.Width=right;page.Height=bottom;
+ page.Width=right;page.Height=bottom;Scroll632();
  }catch{timer.Stop();throw;}
  finally{reading=false;}}
  void Walk(F.Control parent,double left,double top,int depth){

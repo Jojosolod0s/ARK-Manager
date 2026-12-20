@@ -1,0 +1,44 @@
+name: Publicar ARK Manager 6.3.2
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publicar-6.3.2.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publicar:
+    if: github.repository == 'Jojosolod0s/ARK-Manager' && github.ref == 'refs/heads/main'
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Descargar el código de esta revisión
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/$env:GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo descargar main" }
+          git checkout --detach FETCH_HEAD
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw "La rama ha cambiado" }
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.408'
+      - name: Probar la restauración y compilar
+        shell: pwsh
+        run: |
+          dotnet run --project Codigo/Check.csproj -c Release > Pruebas.txt
+          if ($LASTEXITCODE -ne 0) { throw "Fallaron las pruebas" }
+          dotnet publish Codigo/ARKManager.csproj -c Release -r win-x64 --self-contained true -o Publicacion
+          if ($LASTEXITCODE -ne 0) { throw "Falló la compilación" }
+          Copy-Item Publicacion/ARKManager.exe ARKManager.exe
+          cmd /c "Reconstruir_instalador.cmd < nul"
+          if ($LASTEXITCODE -ne 0 -or !(Test-Path ARKManager_Setup_6.3.2.exe)) { throw "Falló el instalador" }
+          git archive -o fuente.zip HEAD
+          Expand-Archive fuente.zip respaldo
+          Copy-Item ARKManager.exe,Pruebas.txt respaldo
+          Get-FileHash ARKManager.exe,ARKManager_Setup_6.3.2.exe | ForEach-Object { $_.Hash + '  ' + (Split-Path $_.Path -Leaf) } | Set-Content respaldo/SHA256.txt
+          Compress-Archive respaldo/* ARKManager_6.3.2_Respaldo.zip
+      - name: Publicar la versión estable
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v6.3.2 ARKManager_Setup_6.3.2.exe ARKManager_6.3.2_Respaldo.zip --repo "$env:GITHUB_REPOSITORY" --target main --title "ARK Manager 6.3.2 · CurseForge integrado y mejoras de interfaz" --notes-file docs/Version-6.3.2.md --latest

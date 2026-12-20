@@ -38,7 +38,7 @@ static partial class Update60{
  if(Core.Read(preference)=="off")return;
  var id=Source();int start=revision;
  using var c=new HttpClient{Timeout=TimeSpan.FromSeconds(15),MaxResponseContentBufferSize=4194304};
- c.DefaultRequestHeaders.UserAgent.ParseAdd("ARKManager/6.2");
+ c.DefaultRequestHeaders.UserAgent.ParseAdd("ARKManager/6.3.2");
  var json=await c.GetStringAsync("https://api.github.com/repos/"+id+"/releases/latest");
  var r=Read(json);Session602.Set("Consulta",DateTime.Now.ToString("dd/MM/yyyy HH:mm"));if(start!=revision||id!=Source()||!Newer(r.tag))return;
  savedRepo=id;cached=json;

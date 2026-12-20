@@ -9,6 +9,7 @@ static partial class Shell52{
  var work=SystemParameters.WorkArea;
  win.MinWidth=Math.Min(1220,work.Width);win.MinHeight=Math.Min(780,work.Height);
  win.WindowStyle=WindowStyle.None;win.UseLayoutRounding=true;win.SnapsToDevicePixels=true;
+ WorkArea631.Attach(win);
  WindowChrome.SetWindowChrome(win,new WindowChrome{CaptionHeight=42,ResizeBorderThickness=new Thickness(6),GlassFrameThickness=new Thickness(0),CornerRadius=new CornerRadius(11),UseAeroCaptionButtons=false});
  Theme552.Install();
  var frame=new DockPanel{LastChildFill=true,Background=Ink("#24252A")};
@@ -25,7 +26,7 @@ static partial class Shell52{
  Btn("\uE921","Minimizar",Min546);
  var max=Btn("\uE922","Maximizar",()=>{if(win.WindowState==WindowState.Maximized)SystemCommands.RestoreWindow(win);else SystemCommands.MaximizeWindow(win);});
  var close=Btn("\uE8BB","Cerrar ARK Manager",Request603);close.MouseEnter+=(o,e)=>close.Background=Ink("#BD354A");close.MouseLeave+=(o,e)=>close.Background=Brushes.Transparent;
- var brand=Row(new Image{Source=win.Icon??System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/ARKManager;component/Art/brand.ico")),Width=23,Height=23,Margin=new Thickness(16,0,6,0)},Txt51("ARK Manager",14,pale,true),Txt51("ASA",12,cyan,true),Txt51("v6.2",12,muted),session55);
+ var brand=Row(new Image{Source=win.Icon??System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/ARKManager;component/Art/brand.ico")),Width=23,Height=23,Margin=new Thickness(16,0,6,0)},Txt51("ARK Manager",14,pale,true),Txt51("ASA",12,cyan,true),Txt51("v6.3.2",12,muted),session55);
  Selector62(brand);session55.MaxWidth=110;Status545(head);head.Children.Add(brand);
  var space=new Grid{Background=Ink("#24252A"),ClipToBounds=true};frame.Children.Add(space);space.Children.Add(host);
  toast55=new StackPanel{VerticalAlignment=VerticalAlignment.Bottom,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(18),IsHitTestVisible=false};space.Children.Add(toast55);
@@ -34,5 +35,5 @@ static partial class Shell52{
  void size(){double scale=Math.Min(Look55.zoom,Math.Min(space.ActualWidth/1200,space.ActualHeight/735));if(scale<=0)return;
  if(Math.Abs(host.LayoutTransform.Value.M11-scale)>0.00001)host.LayoutTransform=scale==1?Transform.Identity:new ScaleTransform(scale,scale);}
  space.SizeChanged+=(o,e)=>size();Look55.Register(size);
- win.StateChanged+=(o,e)=>{bool full=win.WindowState==WindowState.Maximized;frame.Margin=new Thickness(full?7:0);max.Content=full?"\uE923":"\uE922";max.ToolTip=full?"Restaurar":"Maximizar";};
+ win.StateChanged+=(o,e)=>{bool full=win.WindowState==WindowState.Maximized;frame.Margin=new Thickness(0);max.Content=full?"\uE923":"\uE922";max.ToolTip=full?"Restaurar":"Maximizar";};
  }}

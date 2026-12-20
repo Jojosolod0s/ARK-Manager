@@ -34,10 +34,31 @@ partial class Servers43 {
  Button mirror(F.Button b){var a=Act(b.Text,()=>{if(!copying&&!b.IsDisposed)b.PerformClick();},b.BackColor==mint);a.IsEnabled=b.Enabled;if(b.Text=="Detener")a.Foreground=Ink("#FF9D91");return a;}
  void draw(){
  loading=true;body.Children.Clear();pick.ItemsSource=profiles.Select(s=>s.Name).ToArray();pick.SelectedIndex=list.SelectedIndex;loading=false;status51.Text=state.Text;
- var actions=new WrapPanel();actions.Children.Add(Act("Vista general",()=>Dashboard62(),true));actions.Children.Add(Act("Detener todos",()=>HomeStop615()));actions.Children.Add(Act("Clúster",ClusterPanel61,true));actions.Children.Add(Act("Inicio y versiones",Shell52.Preferences602));actions.Children.Add(Act(Data595.Installed60?"Abrir datos":"Datos y migración",DataPanel595));actions.Children.Add(Act("Actualizar panel",Update60.Show));actions.Children.Add(Act("Asistente",Guide57,profiles.Count==0));
- foreach(var b in top.Controls.OfType<F.Button>().OrderBy(b=>b.Left)){var a=mirror(b);if(b==(rows?rowButton:gridButton))a.Foreground=Ink(cyan);actions.Children.Add(a);}
- if(Chosen!=null)actions.Children.Add(Act("•••",()=>{if(!copying)More();}));
- body.Children.Add(Box(Col(Txt51("Gestión de servidores",23,pale,true),Txt51("Instalaciones independientes    ·    Supervisión simultánea · Ctrl + Tab cambia de mapa",13,muted),actions)));
+ Button dropdown(string title,Action<Button> open,bool primary=false){
+  Button target=null;
+  target=Act(title,()=>{if(!copying)open(target);},primary);
+  return target;
+ }
+ var create=dropdown("+ Crear servidor  ▾",CreateMenu,true);
+ create.ToolTip="Nuevo con SteamCMD, vincular existente o duplicar instalación";
+ create.IsEnabled=!copying;
+ var heading=Heading621(Txt51("Gestión de servidores",23,pale,true),create);
+ var actions=new WrapPanel();
+ var views=Row(mirror(gridButton),mirror(rowButton));
+ ((Button)views.Children[rows?1:0]).Foreground=Ink(cyan);
+ actions.Children.Add(views);
+ actions.Children.Add(Row(Act("Vista general",()=>Dashboard62()),Act("Clúster",ClusterPanel61)));
+ var tools=Row(dropdown("Panel  ▾",anchor=>PopupAt622(anchor,"Asistente",(Action)Guide57,"Inicio y versiones",(Action)Shell52.Preferences602,
+   Data595.Installed60?"Abrir datos":"Datos y migración",(Action)DataPanel595,"Actualizar panel",(Action)Update60.Show)));
+ if(Chosen!=null){
+  var selected=dropdown("Servidor  ▾",More);
+  selected.ToolTip="Opciones de "+Chosen.Name;tools.Children.Add(selected);
+ }
+ actions.Children.Add(tools);
+ var stop=Act("Detener todos",()=>HomeStop615());
+ stop.Foreground=Ink("#FF9D91");
+ actions.Children.Add(stop);
+ body.Children.Add(Box(Col(heading,actions)));
  var cards=new UniformGrid{Columns=rows?1:Math.Clamp((int)((sc.ActualWidth>0?sc.ActualWidth:ClientSize.Width-245)/302),1,5)};
  body.Children.Add(cards);
  if(profiles.Count==0){cards.Columns=1;cards.Children.Add(Box(Col(Txt51("Aún no hay servidores",19),Txt51("Vincula tu instalación de ASA o crea una nueva con SteamCMD.",13,muted),Row(Act("Vincular instalación",()=>Add(true)),Act("Crear servidor",()=>Add(false),true))),27));return;}

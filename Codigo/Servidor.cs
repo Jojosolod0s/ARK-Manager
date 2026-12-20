@@ -104,7 +104,7 @@ partial class Manager {
  var missing=Regex.Matches(text,@"(?im)\bMods not installed:[ \t]*([0-9]+(?:[ \t,]+[0-9]+)*)");
  return missing.Count==0?"":missing[missing.Count-1].Groups[1].Value;}
  void Diagnose(){
- report4.Clear();var summary=new StringBuilder("ARK Manager 6.2   /   "+DateTime.Now.ToString("dd/MM HH:mm:ss")+"\r\n");
+ report4.Clear();var summary=new StringBuilder("ARK Manager 6.3.2   /   "+DateTime.Now.ToString("dd/MM HH:mm:ss")+"\r\n");
  summary.AppendLine(Scan59());
  summary.AppendLine("Perfil   /   "+profile.Name);summary.AppendLine(status.Text.StartsWith("ASA ")?status.Text:"Estado sin confirmar");
  summary.AppendLine("CPU "+cpu.Text+"    RAM "+ram.Text+"    FPS "+fps.Text+"    "+storage.Text);

@@ -1,15 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 <PropertyGroup>
+ <WebView2NeverCopyLoaderDllToOutputDirectory>true</WebView2NeverCopyLoaderDllToOutputDirectory>
  <TargetFramework>net8.0-windows</TargetFramework><EnableWindowsTargeting>true</EnableWindowsTargeting>
  <OutputType>Exe</OutputType><UseWPF>true</UseWPF>
  <GenerateAssemblyInfo>false</GenerateAssemblyInfo><StartupObject>Tests</StartupObject>
  <RuntimeIdentifier>win-x64</RuntimeIdentifier><RuntimeFrameworkVersion>8.0.34</RuntimeFrameworkVersion><SelfContained>true</SelfContained>
  <PublishSingleFile>true</PublishSingleFile><IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
  <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile><ApplicationIcon>ARKManager.ico</ApplicationIcon>
- <ImplicitUsings>disable</ImplicitUsings><DebugType>none</DebugType>
+ <ImplicitUsings>disable</ImplicitUsings><DebugType>none</DebugType><NuGetAudit>false</NuGetAudit>
  <DefineConstants>$(DefineConstants);DESKTOP51</DefineConstants>
 </PropertyGroup>
 <ItemGroup>
+ <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4191.47" GeneratePathProperty="true"/>
  <PackageReference Include="System.Drawing.Common" Version="8.0.15"/>
  
  <EmbeddedResource Include="Ajustes.txt;ARKManager.ico"><LogicalName>%(Filename)%(Extension)</LogicalName></EmbeddedResource>

@@ -27,6 +27,20 @@ static class MessageBox{
 class ContextMenuStrip:IDisposable{
  public Color BackColor,ForeColor;public Font Font;public bool ShowImageMargin;public ContextMenuStrip Items=>this;public event EventHandler Closed;
  readonly ContextMenu menu=new();
+ public void ShowAt(System.Windows.FrameworkElement anchor){
+  if(anchor==null||!anchor.IsVisible)return;
+  menu.PlacementTarget=anchor;
+  menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Custom;
+  menu.CustomPopupPlacementCallback=(size,target,offset)=>{
+   const double left=0;
+   var axis=System.Windows.Controls.Primitives.PopupPrimaryAxis.Horizontal;
+   return new[]{
+    new System.Windows.Controls.Primitives.CustomPopupPlacement(new System.Windows.Point(left,target.Height+4),axis),
+    new System.Windows.Controls.Primitives.CustomPopupPlacement(new System.Windows.Point(left,-size.Height-4),axis)
+   };
+  };
+  Show();
+ }
  public void Add(string title,object icon,EventHandler run){var item=new MenuItem{Header=title};item.Click+=(s,e)=>run(s,e);menu.Items.Add(item);}
  public Action Refresh62;public ContextMenuStrip(){menu.Closed+=(s,e)=>Closed?.Invoke(this,e);}public void Show(){if(Refresh62!=null){menu.Items.Clear();Refresh62();}menu.IsOpen=true;}public void Dispose()=>menu.IsOpen=false;}
 class NotifyIcon:IDisposable{

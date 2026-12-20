@@ -133,6 +133,8 @@ static partial class Shell52 {
  }
  static void Selector62(StackPanel bar){
   var pick=new ComboBox{Width=205,Height=31,Margin=new Thickness(6,0,2,0),ToolTip="Cambiar servidor · Ctrl + Tab"};
+  System.Windows.Shell.WindowChrome.SetIsHitTestVisibleInChrome(pick,true);
+  System.Windows.Automation.AutomationProperties.SetName(pick,"Cambiar servidor");
   bar.Children.Insert(bar.Children.Count-1,pick);
   bool refreshing=false;string last=null;
   void Refresh(){

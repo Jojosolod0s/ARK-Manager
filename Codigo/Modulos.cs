@@ -39,9 +39,9 @@ partial class Manager {
  void RemoveMod(){string id=(string)mods.SelectedItem;if(!Ask("¿Retirar "+id+" del borrador? Sus objetos pueden perderse al iniciar sin el mod."))return;disabled.Remove(id);mods.Items.Remove(id);Resolve411();}
  string ModLabel(string id){return (disabled.Contains(id)?"[Pausa]   ":"[Activo]   ")+Title411(id)+"    ·    "+id;}
  void SetupMods(){
- ReadNames(cacheFile,modNames);ReadNames(aliasFile,aliases);
+ ReadNames(cacheFile,modNames);ReadNames(aliasFile,aliases);Share63();ReadShared63();
  B("Activar / pausar",516,356,200,()=>{Require(mods.SelectedIndex>=0,"Selecciona un mod.");string id=(string)mods.SelectedItem;if(!disabled.Add(id))disabled.Remove(id);mods.Invalidate();Pending41();});
- B("Colecciones",247,493,210,()=>OpenHub(4));B("Ajustes de mods",470,493,246,Finder);
+ B("Catálogo y colecciones",247,493,210,()=>OpenHub(4));B("Ajustes de mods",470,493,246,Finder);
  Tip(mods,"Arrastra un mod para cambiar su orden. Solo los activos se envían a ASA. Guarda los ajustes con el servidor detenido.");
  }
  ListBox results;PictureBox photo;TextBox term,token41,about;ComboBox packages;string sessionKey="";
@@ -67,7 +67,12 @@ partial class Manager {
  try{string query=term.Text.Trim(),key=token41.Text.Trim();UseKey411(key,false);
  if(selected){Require(mods.SelectedItem!=null,"Primero selecciona un mod en la lista principal.");query=(string)mods.SelectedItem;term.Text=query;}
  CfMod[] list;
- if(key=="")list=builtin.Where(x=>x.name.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0||x.id.ToString()==query).ToArray();
+ if(key==""){
+  ReadShared63();
+  list=builtin.Concat(modNames.Where(x=>!builtin.Any(b=>b.id.ToString()==x.Key)&&int.TryParse(x.Key,out _)).Select(x=>new CfMod{id=int.Parse(x.Key),gameId=83374,name=x.Value,summary="Nombre guardado. Abre CurseForge para ver la ficha."}))
+  .Where(x=>x.name.IndexOf(query,StringComparison.OrdinalIgnoreCase)>=0||x.id.ToString()==query).Take(100).ToArray();
+  if(list.Length==0&&!selected){Forge63(query);return;}
+ }
  else{
  Status41("Consultando CurseForge…");
  string url="https://api.curseforge.com/v1/mods/search?gameId=83374&pageSize=30&"+(IsId41(query)?"modIds="+Uri.EscapeDataString("["+query+"]"):"searchFilter="+Uri.EscapeDataString(query));
@@ -78,9 +83,9 @@ partial class Manager {
  if(owner!=hub||target.IsDisposed||sessionKey!=key)return;
  target.Items.Clear();target.Items.AddRange(list);about.Text="";if(photo.Image!=null){photo.Image.Dispose();photo.Image=null;}
  foreach(var item in list)modNames[item.id.ToString()]=Regex.Replace(item.name,@"[\t\r\n]"," ");
- if(key!="")WriteNames(cacheFile,modNames);
+ if(key!=""){WriteNames(cacheFile,modNames);Share63();}
  mods.Invalidate();if(list.Length>0)target.SelectedIndex=0;else about.Text="Sin coincidencias. Revisa el ID o usa la web.";
- Status41(key==""?"Catálogo local de 2 mods. Para más resultados usa la web o una clave API.":"Resultados de CurseForge: "+list.Length+". La fecha corresponde al proyecto.");}
+ Status41(key==""?"Resultados locales. Pulsa CurseForge para buscar en la web sin clave.":"Resultados de CurseForge: "+list.Length+". La fecha corresponde al proyecto.");}
  catch(Exception ex){if(hub==owner&&!owner.IsDisposed)Status41(ex is WebException?"Consulta fallida. Revisa Internet, permisos y clave API.":ex.Message);}}
  async void ModInfo(){
  var m=results.SelectedItem as CfMod;if(m==null)return;
@@ -98,7 +103,7 @@ partial class Manager {
  term=T(20,65,284);Tip(term,"Busca por nombre o por ID. Con clave se consulta CurseForge.");B("Buscar",315,58,132,()=>SearchMods(false),true);
  token41=T(467,65,191);token41.UseSystemPasswordChar=true;token41.Text=sessionKey;Tip(token41,"Pega tu clave de CurseForge y pulsa Sincronizar. Para borrar una clave guardada usa Operaciones.");
  B("Sincronizar",667,58,112,()=>{UseKey411(token41.Text,true);if(mods.Items.Count==0)Status41(sessionKey==""?"Sin clave activa.":"Clave en memoria. Añade un mod o pulsa Buscar para probarla.");},true);
- B("Ver web",785,58,125,()=>Bridge.Link(cfRoot+"search?search="+Uri.EscapeDataString(term.Text)));
+ B("CurseForge",785,58,125,()=>Forge63(term.Text.Trim()));
  results=List(20,118,427,151);results.Anchor|=AnchorStyles.Bottom;results.SelectedIndexChanged+=(o,e)=>ModInfo();
  photo=Put(new PictureBox{BackColor=bg,SizeMode=PictureBoxSizeMode.Zoom},467,118,106,106);about=Grow(Log(584,118,326,151),true);
  End(B("Añadir al borrador",20,285,197,()=>{var item=results.SelectedItem as CfMod;Require(item!=null,"Selecciona un mod.");Require(!mods.Items.Contains(item.id.ToString()),"El mod ya está en la lista.");mod.Text=item.id.ToString();AddMod();Status41("Añadido al borrador. Guarda los ajustes en Mods.");},true));
@@ -111,7 +116,7 @@ partial class Manager {
  results.Items.AddRange(builtin);results.SelectedIndex=0;}
  void Finder(){
  Require(!busy,"Espera a que finalice la operación.");
- var prior=current;using(var f=new Form{Icon=AppIcon42.MainIcon,Text="Configuración de mods   /   6.2",BackColor=bg,ForeColor=Color.White,Font=Font,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(760,554),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
+ var prior=current;using(var f=new Form{Icon=AppIcon42.MainIcon,Text="Configuración de mods   /   6.3.2",BackColor=bg,ForeColor=Color.White,Font=Font,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(760,554),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false}){
  current=new Panel{Dock=DockStyle.Fill,BackColor=panel};f.Controls.Add(current);try{
  L("Der Dino Finder   /   935408",19,15,700,15,37);L("GameUserSettings.ini    •    [DerDinoFinder]    •    Cambios con ASA detenido",19,60,710);
  string s=Core.Read(cfg);string[] ks={"MarkerLimit","ScanCooldown","ScanRange","UnlockLevel","IsAdminOnly","RestrictAdmins","DisableLevelFilter","DisableGenderFilter","DisableAgeFilter","DisableLevelOnMap","DisableDinoStats","DisableTracking"};

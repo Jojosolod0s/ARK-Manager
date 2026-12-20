@@ -82,15 +82,19 @@ partial class Servers43 {
    }catch(Exception ex){note.Text="No se guardó · "+ex.Message;Model52.MessageBox.Show(note.Text,"Clúster");}
   },true);
   var scroll=Scroll(rows);scroll.MaxHeight=Math.Min(360,Math.Max(170,SystemParameters.WorkArea.Height-445));
-  var body=Col(Txt51("Clúster bajo demanda",22,pale,true),Txt51("Selecciona al menos dos instalaciones. RCON se activará automáticamente. Desmarca todas para desactivar el clúster."),
+  void Dismiss621(){
+   if(Stop615.Any){note.Text="Espera a que termine el apagado.";return;}
+   if(!dirty||Confirm("¿Descartar los cambios sin guardar?"))done=true;
+  }
+  var body=Col(CloseHeader621(Txt51("Clúster bajo demanda",22,pale,true),"Clúster",Dismiss621),Txt51("Selecciona al menos dos instalaciones. RCON se activará automáticamente. Desmarca todas para desactivar el clúster."),
    controls,Txt51("Playit.gg   /   Un túnel UDP por mapa hacia 127.0.0.1 y su puerto de juego. Mantén RCON privado.",12,muted),
    scroll,note,Row(save,Act("Detener clúster",async ()=>{
     try{note.Text=await StopMaps615(profiles.Where(x=>c.Find(x)!=null).ToArray(),true);}catch(Exception ex){note.Text=ex.Message;}
-   }),Act("Abrir transferencias",()=>{Directory.CreateDirectory(Cluster61.Data);Server43.Explore(Cluster61.Data);}),Act("Cerrar",()=>{if(!Stop615.Any&&(!dirty||Confirm("¿Descartar los cambios sin guardar?")))done=true;})));
+   }),Act("Abrir transferencias",()=>{Directory.CreateDirectory(Cluster61.Data);Server43.Explore(Cluster61.Data);})));
   body.Width=760;
   var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(2)};
   void Tick(){var locked=Running("ArkAscendedServer")||Running("steamcmd")||Stop615.Any;editable=save.IsEnabled=controls.IsEnabled=!locked;foreach(var tick in ticks)tick();}
   timer.Tick+=(s,e)=>Tick();Tick();timer.Start();
-  try{Shell52.Overlay(body,()=>done,()=>{if(!Stop615.Any)done=true;});}finally{timer.Stop();Display();}
+  try{Shell52.Overlay(FitDialog621(body),()=>done,Dismiss621);}finally{timer.Stop();Display();}
  }
 }
