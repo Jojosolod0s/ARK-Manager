@@ -71,6 +71,7 @@ public static class Core {
  }finally{if(File.Exists(temp))File.Delete(temp);}
  }
  public static string Restore(string dir,string file){
+ dir=Path.TrimEndingDirectorySeparator(Path.GetFullPath(dir));
  string old=dir+"-anterior-"+DateTime.Now.ToString("yyyyMMdd-HHmmss-fff"),stage=dir+"-tmp-"+Guid.NewGuid();
  Directory.CreateDirectory(stage);
  try{

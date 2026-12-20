@@ -23,7 +23,7 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.408'
-      - name: Comprobar y compilar
+      - name: Probar la restauración y compilar
         shell: pwsh
         run: |
           dotnet run --project Codigo/Check.csproj -c Release > Pruebas.txt
