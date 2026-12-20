@@ -12,10 +12,14 @@ jobs:
     runs-on: windows-2022
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: refs/heads/main
-          persist-credentials: false
+      - name: Descargar el código de esta revisión
+        run: |
+          git init --object-format=sha256
+          git remote add origin "https://github.com/$env:GITHUB_REPOSITORY.git"
+          git fetch --no-tags --depth=1 origin refs/heads/main
+          if ($LASTEXITCODE -ne 0) { throw "No se pudo descargar main" }
+          git checkout --detach FETCH_HEAD
+          if ((git rev-parse HEAD) -ne $env:GITHUB_SHA) { throw "La rama ha cambiado" }
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.408'
@@ -37,4 +41,4 @@ jobs:
       - name: Publicar la versión estable
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create v6.2 ARKManager_Setup_6.2.exe ARKManager_6.2_Respaldo.zip --target main --title "ARK Manager 6.2 · Gestión multiservidor" --notes-file docs/Version-6.2.md --latest
+        run: gh release create v6.2 ARKManager_Setup_6.2.exe ARKManager_6.2_Respaldo.zip --repo "$env:GITHUB_REPOSITORY" --target main --title "ARK Manager 6.2 · Gestión multiservidor" --notes-file docs/Version-6.2.md --latest
