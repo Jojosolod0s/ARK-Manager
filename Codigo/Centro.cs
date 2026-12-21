@@ -11,8 +11,8 @@ using System.Threading.Tasks;
 #if !DESKTOP51
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
 #endif
-[assembly:System.Reflection.AssemblyVersion("6.4.2")]
-[assembly:System.Reflection.AssemblyFileVersion("6.4.2")]
+[assembly:System.Reflection.AssemblyVersion("6.4.4")]
+[assembly:System.Reflection.AssemblyFileVersion("6.4.4")]
 [assembly:System.Reflection.AssemblyProduct("ARK Manager Server Edition")]
 partial class Manager {
 
@@ -36,10 +36,10 @@ partial class Manager {
  if(j==5)RefreshHistory();if(j==4&&packages.Items.Count==0)RefreshMods();}
  void BuildHub(int j){
  var prior=current;
- hub=new Form{Icon=AppIcon42.MainIcon,Text="ARK Manager 6.4.2   /   Herramientas del servidor",Font=Font,BackColor=bg,ForeColor=Color.White,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(958,600),AutoScaleMode=AutoScaleMode.None,AutoScroll=true,MinimumSize=new Size(948,591)};
+ hub=new Form{Icon=AppIcon42.MainIcon,Text="ARK Manager 6.4.4   /   Herramientas del servidor",Font=Font,BackColor=bg,ForeColor=Color.White,StartPosition=FormStartPosition.CenterParent,ClientSize=new Size(958,600),AutoScaleMode=AutoScaleMode.None,AutoScroll=true,MinimumSize=new Size(948,591)};
  areas=new List<Panel>();links=new List<Button>();
  L("HERRAMIENTAS    /    ASA",18,12,400,13,34,hub).ForeColor=accent;
- var label=L("SERVER EDITION    •    6.4.2",698,16,245,10,27,hub);label.TextAlign=ContentAlignment.TopRight;label.Anchor=AnchorStyles.Top|AnchorStyles.Right;
+ var label=L("SERVER EDITION    •    6.4.4",698,16,245,10,27,hub);label.TextAlign=ContentAlignment.TopRight;label.Anchor=AnchorStyles.Top|AnchorStyles.Right;
  var names41=new[]{"Comandos","Dinosaurios","Objetos","Bosses","Mods","Jugadores","Preferencias"};
  for(int k=0;k<7;k++){int n=k;links.Add(B(names41[n],14+134*n,50,126,()=>Switch41(n),false,hub));}
  banner=L("",17,561,924,9,37,hub);banner.Anchor=AnchorStyles.Bottom|AnchorStyles.Left|AnchorStyles.Right;
@@ -73,7 +73,7 @@ partial class Manager {
  if(area.IntersectsWith(new Rectangle(r.X,r.Y,100,24)))w.Bounds=new Rectangle(Math.Max(area.X,r.X),Math.Max(area.Y,r.Y),Math.Min(r.Width,area.Width),Math.Min(r.Height,area.Height));}
  void SaveBounds(Form w,string key){try{var r=w.WindowState==FormWindowState.Normal?w.Bounds:w.RestoreBounds;Keep(key,string.Join(",",new[]{r.X,r.Y,r.Width,r.Height}));}catch{}}
  void Close41(){SaveBounds(this,"Panel");}
- void Pending41(){Text="ARK Manager 6.4.2   /   "+profile.Name+"   /   "+root+(signature!=null&&(editGoal||Signature()!=signature)?"     •    Cambios pendientes":"");}
+ void Pending41(){Text="ARK Manager 6.4.4   /   "+profile.Name+"   /   "+root+(signature!=null&&(editGoal||Signature()!=signature)?"     •    Cambios pendientes":"");}
  void Pop41(string s){Shell52.Notify55(s);if(notify41&&tray!=null)tray.ShowBalloonTip(3500,"ARK Manager",s,ToolTipIcon.Info);}
  void PrefsArea(){
  L("Preferencias del administrador",22,15,820,16,40);

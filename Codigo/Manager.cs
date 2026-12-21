@@ -32,7 +32,7 @@ partial class Manager:Form{
  Panel content,current,nav;List<Panel> pages=new List<Panel>();List<Button> menu=new List<Button>();
  Label status,foot,cpu,ram,online,uptime,tunnel,world,rcState,schedule;
  RichTextBox console;TextBox name,pass,max,map,mod,addr,path,interval,command,identity,admins,events;
- CheckBox pcOnly,pve,auto,withPlay,rc;
+ CheckBox battle643,pcOnly,pve,auto,withPlay,rc;
  ListBox mods,people,copies;
  Dictionary<string,TextBox> rates=new Dictionary<string,TextBox>();
  string[] keys={"XPMultiplier","HarvestAmountMultiplier","TamingSpeedMultiplier","DifficultyOffset","OverrideOfficialDifficulty","AutoSavePeriodMinutes","EggHatchSpeedMultiplier","BabyMatureSpeedMultiplier","MatingIntervalMultiplier","BabyCuddleIntervalMultiplier"};
@@ -40,7 +40,7 @@ partial class Manager:Form{
  string[] defaults={"1","1","1","1","","15","1","1","1","1"};
  bool busy,polling;int pid,cycles,minutes;DateTime last,next;double used;string playPath;bool enablePlay;
  static void Require(bool ok,string msg){if(!ok)throw new Exception(msg);}
- static bool Ask(string s){return MessageBox.Show(s,"ARK Manager 6.4.2",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;}
+ static bool Ask(string s){return MessageBox.Show(s,"ARK Manager 6.4.4",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;}
  void Note(string s){if(!s.StartsWith("Ajustes leídos"))Shell52.Notify55(profile.Name+" · "+s);foot.Text=s;events.Text=DateTime.Now.ToString("HH:mm:ss")+"   "+s+Environment.NewLine+events.Text.Substring(0,Math.Min(events.Text.Length,4200));}
  void Fail(Exception e){Note(e.Message);MessageBox.Show(e.Message,"ARK Manager",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
  T Put<T>(T c,int x,int y,int w,int h,Control parent=null)where T:Control{
@@ -67,9 +67,9 @@ partial class Manager:Form{
  L(title,x,124,162);var a=L("—",x,151,170,18,48);a.ForeColor=accent;return a;}
  ToolTip hints=new ToolTip{InitialDelay=300,AutoPopDelay=15000};
  void Ui(){
- Text="ARK Manager 6.4.2   /   "+profile.Name+"   /   "+root;BackColor=bg;ForeColor=Color.White;Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.None;
+ Text="ARK Manager 6.4.4   /   "+profile.Name+"   /   "+root;BackColor=bg;ForeColor=Color.White;Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.None;
  ClientSize=new Size(954,672);AutoScroll=true;AutoScrollMinSize=ClientSize;StartPosition=FormStartPosition.CenterScreen;
- nav=Put(new Panel(),0,0,180,630,this);L("ARK",23,14,150,22,44,nav).ForeColor=accent;L("SERVER    /    6.4.2",25,60,150,9,22,nav);
+ nav=Put(new Panel(),0,0,180,630,this);L("ARK",23,14,150,22,44,nav).ForeColor=accent;L("SERVER    /    6.4.4",25,60,150,9,22,nav);
  status=L("",187,15,355,9,32,this);status.ForeColor=accent;content=Put(new Panel(),184,52,754,556,this);
  foot=L("",194,617,736,10,48,this);B("Editor INI",12,544,155,OpenEditor,true,nav);B("Herramientas",12,586,155,()=>OpenHub(0),false,nav);B("Servidores",546,7,121,SelectServer,false,this);B("Operaciones",675,7,140,Open42,true,this);B("Carpeta",825,7,110,()=>Server43.Explore(root),false,this);
  Page("Resumen","");
@@ -84,8 +84,11 @@ partial class Manager:Form{
  var show=Check("Mostrar clave",484,301,200);show.CheckedChanged+=(o,e)=>pass.UseSystemPasswordChar=!show.Checked;
  pve=Check("Modo PvE",26,354,178);rc=Check("RCON automático al iniciar (TCP "+Port()+")",218,354,495);
  pcOnly=Check("Solo PC (Steam)",26,390,184);
- Tip(pcOnly,"Activa -ServerPlatform=PC al iniciar ASA. Desmarca para volver al comportamiento predeterminado.");
- L("Excluye consolas y Microsoft Store. Se aplica al iniciar ASA.",218,396,501,10,29);
+ Tip(pcOnly,"Excluye consolas y Microsoft Store. Activa -ServerPlatform=PC al iniciar ASA. Desmarca para volver al comportamiento predeterminado.");
+ battle643=Check("Activar BattlEye",218,390,208);
+ battle643.Checked=true;
+ Tip(battle643,"Protección antitrampas de ASA. Desactivar añade -NoBattlEye solo al inicio de este servidor.");
+ B("Parámetros de lanzamiento",434,384,282,Edit644);
  L("RCON usa 127.0.0.1. Mantén el puerto TCP "+Port()+" fuera de Playit y bloqueado para conexiones externas. La clave de administrador se genera si falta.",26,430,695,10,59);
  B("Guardar ajustes",26,493,215,SaveSettings,true);B("Recargar desde disco",258,493,224,LoadSettings);
  Page("Multiplicadores","Usa punto o coma decimal. Valores mayores aceleran el progreso, salvo en intervalos, donde reducen la frecuencia.");
@@ -185,7 +188,7 @@ partial class Manager:Form{
  pass.Text=Get("ServerPassword");map.Text=Meta("Map","TheIsland_WP");max.Text=Core.Get(Core.Read(cfg),"/Script/Engine.GameSession","MaxPlayers",Meta("Slots","4"));
  pve.Checked=Get("ServerPVE","true").Equals("true",StringComparison.OrdinalIgnoreCase);
  rc.Checked=true;rc.Enabled=false;
- pcOnly.Checked=SteamOnly42(Core.Read(meta));LoadModState();
+ var launchData=Core.Read(meta);pcOnly.Checked=SteamOnly42(launchData);battle643.Checked=Battle643(launchData);LoadModState();
  for(int i=0;i<keys.Length;i++)rates[keys[i]].Text=i<6?Get(keys[i],defaults[i]):Core.Get(Core.Read(gi),gm,keys[i],defaults[i]);
  otherDifficulty=Regex.IsMatch(Core.Read(gi),@"(?im)^\s*MaxDifficulty\s*=\s*(True|1)\b");RefreshLevel();admins.Text=Core.Read(admin);beforeA=Core.Read(cfg);beforeB=Core.Read(gi);Mark();Note("Ajustes leídos desde Saved. Los cambios se aplican al iniciar.");}
  void LoadPrefs(){
@@ -217,7 +220,7 @@ partial class Manager:Form{
 
  int GamePort61=>Cluster61.Udp(profile); bool Udp(){int port=GamePort61;return IPGlobalProperties.GetIPGlobalProperties().GetActiveUdpListeners().Any(x=>x.Port==port);}
  string signature;string[] baseline;string[] rateBase;
- string Signature(){return string.Join("\t",new[]{name.Text,pass.Text,max.Text,pve.Checked.ToString(),rc.Checked.ToString(),map.Text,ModOrder(),mod.Text,pcOnly.Checked.ToString()}.Concat(keys.Select(x=>rates[x].Text)));}
+ string Signature(){return string.Join("\t",new[]{name.Text,pass.Text,max.Text,pve.Checked.ToString(),rc.Checked.ToString(),map.Text,ModOrder(),mod.Text,pcOnly.Checked.ToString(),battle643.Checked.ToString()}.Concat(keys.Select(x=>rates[x].Text)));}
  void Mark(){signature=Signature();baseline=new[]{name.Text,pass.Text,max.Text,pve.Checked.ToString(),rc.Checked.ToString()};rateBase=keys.Select(x=>rates[x].Text).ToArray();}
  void OpenEditor(){OpenEditorTab(0);}
  void OpenEditorTab(int tab,int setting57=-1){
@@ -230,8 +233,9 @@ partial class Manager:Form{
  Idle();return true;}finally{busy=false;}},Idle)){
  ed.Shown+=(o,e)=>ReadBounds(ed,"Editor");ed.FormClosed+=(o,e)=>SaveBounds(ed,"Editor");if(setting57>=Search57.Setting)ed.Jump57(setting57,false);else ed.ShowTab(tab);ed.ShowDialog(this);if(ed.Written){LoadSettings();Note("Configuración guardada. Historial en "+Path.Combine(root,"HistorialINI"));if(ed.Restart)Job(StartArk);}}}
  internal static bool SteamOnly42(string data){return Ini.Eq(Core.Get(data,"ASA","SteamOnly","False"),"True");}
- internal static string Metadata42(string m,int slots,string ids,string order,bool pc){
- return "[ASA]\r\nMap="+m+"\r\nSlots="+slots+"\r\nMods="+ids+"\r\nOrder41="+order+"\r\nSteamOnly="+pc+"\r\n";}
+ internal static bool Battle643(string data)=>!Ini.Eq(Core.Get(data,"ASA","BattlEye","True"),"False");
+ internal static string Metadata42(string m,int slots,string ids,string order,bool pc,bool battle=true){
+ return "[ASA]\r\nMap="+m+"\r\nSlots="+slots+"\r\nMods="+ids+"\r\nOrder41="+order+"\r\nSteamOnly="+pc+"\r\nBattlEye="+battle+"\r\n";}
  void SaveSettings(){Idle();if(Apply())Note("Ajustes guardados. Inicia el servidor para aplicarlos.");}
  bool Apply(){
  if(editGoal)Target();
@@ -259,7 +263,7 @@ partial class Manager:Form{
  a=Rcon613.Configure(a,Port());
  if(fresh||baseline[0]!=n)a=Ini.Change(a,"SessionSettings","SessionName",n);
  if(fresh||baseline[2]!=max.Text)a=Ini.Change(a,"/Script/Engine.GameSession","MaxPlayers",slots.ToString());
- string newMeta=Metadata42(m,slots,ids,ModOrder(),pcOnly.Checked);
+ string newMeta=Metadata42(m,slots,ids,ModOrder(),pcOnly.Checked,battle643.Checked);
  Ini.Save(new[]{cfg,gi,meta},old,new[]{a,b,newMeta},root+@"\HistorialINI",Idle);beforeA=a;beforeB=b;Mark();return true;}
  void Permission(bool add){
  string id=identity.Text.Trim();Require(id.Length==32&&Core.Id(id)!="","Usa el ID EOS de 32 caracteres.");
@@ -283,7 +287,7 @@ partial class Manager:Form{
  int actual=Port();if(rc.Checked)Require(!IPGlobalProperties.GetIPGlobalProperties().GetActiveTcpListeners().Any(a=>a.Port==actual),"TCP "+actual+" está ocupado. Revisa el otro proceso.");
  var exclusive=ExclusiveFlag();if(!Apply())return;
  if(enablePlay){try{await Play();}catch(Exception e){if(!Ask(e.Message+" ¿Iniciar solo ASA?"))return;}}
- Idle();Run(exe,StartArgs42(Meta("Map"),name.Text.Trim(),Meta("Slots"),Meta("Mods"),exclusive,SteamOnly42(Core.Read(meta)))).Dispose();
+ Idle();Run(exe,StartArgs42(Meta("Map"),name.Text.Trim(),Meta("Slots"),Meta("Mods"),exclusive,SteamOnly42(Core.Read(meta)),Battle643(Core.Read(meta)))).Dispose();
  next=DateTime.Now.AddMinutes(minutes);Schedule();Note("Inicio solicitado. Espera a que ASA termine de cargar el mapa.");ShowPage(5);FocusAsa541?.Invoke();}
  Task UpdateServer()=>Update581(false);
  async Task Update581(bool validate){
@@ -392,5 +396,5 @@ partial class Manager:Form{
  FormClosed+=(o,e)=>hints.Dispose();LoadPrefs();LoadSettings();Init42();ShowPage(firstPage);Shown+=(o,e)=>Tick();
  var timer=new Timer{Interval=2500};timer.Tick+=(o,e)=>Tick();timer.Start();
  FormClosing+=(o,e)=>{if(!busy&&(editGoal||signature!=Signature())&&!Ask("¿Cerrar con cambios del panel sin guardar?")){e.Cancel=true;return;}if(busy){e.Cancel=true;Note("Espera a que termine la operación.");}else if(!SwitchRequested&&!keep54&&Asa54()){e.Cancel=true;Close54();}else if(!SwitchRequested&&Asa54()&&!Ask("ASA y Playit seguirán activos. Las automatizaciones se pausarán. ¿Cerrar el panel?"))e.Cancel=true;else {timer.Stop();timer.Dispose();epochD++;sendD.Clear();Close41();}};}
- [STAThread]static void Main(){if(Environment.GetCommandLineArgs().Skip(1).SequenceEqual(new[]{"--lector54"})){Feed54.Reader();return;}try{bool created;using(var mutex=new System.Threading.Mutex(true,@"Local\ARKManager2D",out created)){if(!created){MessageBox.Show("ARK Manager 6.4.2 ya está abierto.");return;}Shell52.Start();}}catch(Exception e){Data595.Log(e);MessageBox.Show(e.Message);}}
+ [STAThread]static void Main(){if(Environment.GetCommandLineArgs().Skip(1).SequenceEqual(new[]{"--lector54"})){Feed54.Reader();return;}try{bool created;using(var mutex=new System.Threading.Mutex(true,@"Local\ARKManager2D",out created)){if(!created){MessageBox.Show("ARK Manager 6.4.4 ya está abierto.");return;}Shell52.Start();}}catch(Exception e){Data595.Log(e);MessageBox.Show(e.Message);}}
 }

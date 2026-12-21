@@ -104,12 +104,13 @@ partial class Manager {
  var missing=Regex.Matches(text,@"(?im)\bMods not installed:[ \t]*([0-9]+(?:[ \t,]+[0-9]+)*)");
  return missing.Count==0?"":missing[missing.Count-1].Groups[1].Value;}
  void Diagnose(){
- report4.Clear();var summary=new StringBuilder("ARK Manager 6.4.2   /   "+DateTime.Now.ToString("dd/MM HH:mm:ss")+"\r\n");
+ report4.Clear();var summary=new StringBuilder("ARK Manager 6.4.4   /   "+DateTime.Now.ToString("dd/MM HH:mm:ss")+"\r\n");
  summary.AppendLine(Scan59());
  summary.AppendLine("Perfil   /   "+profile.Name);summary.AppendLine(status.Text.StartsWith("ASA ")?status.Text:"Estado sin confirmar");
  summary.AppendLine("CPU "+cpu.Text+"    RAM "+ram.Text+"    FPS "+fps.Text+"    "+storage.Text);
  summary.AppendLine(!File.Exists(exe)?"Falta instalar ASA.":pid==0&&Udp()?"UDP "+GamePort61+" ocupado sin ASA detectado.":"Ejecutable de ASA presente.");
  summary.AppendLine(!RconOn()?"RCON desactivado":rcState.Text.StartsWith("RCON conectado")?"RCON conectado":"RCON sin verificar");
+ summary.AppendLine("BattlEye al iniciar   /   "+(Battle643(Core.Read(meta))?"Activado":"Desactivado (-NoBattlEye)"));
  summary.AppendLine("Plataforma guardada para el inicio   /   "+(SteamOnly42(Core.Read(meta))?"Solo PC (Steam)   ·   -ServerPlatform=PC":"Predeterminada de ASA"));
  string recent=Recent(log4),failed=Missing42(recent);
  if(failed!="")summary.AppendLine("Último registro · Mods sin instalar (ID)   /   "+failed);

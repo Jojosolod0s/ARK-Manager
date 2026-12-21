@@ -38,7 +38,7 @@ static partial class Shell52{
  static Servers43 Home58=>stack.Select(p=>p.model).OfType<Servers43>().FirstOrDefault();
  static void Init58(){
  notes55.AddRange(Session602.Read("Avisos").Split('\n',StringSplitOptions.RemoveEmptyEntries).Take(80));
- tray58.Icon=AppIcon42.TrayIcon;tray58.Text="ARK Manager 6.4.2";
+ tray58.Icon=AppIcon42.TrayIcon;tray58.Text="ARK Manager 6.4.4";
  tray58.DoubleClick+=(s,e)=>Restore();
  var cm=new F.ContextMenuStrip();tray58.ContextMenuStrip=cm;
  void Add(string name,Action action)=>cm.Items.Add(name,null,(s,e)=>win.Dispatcher.BeginInvoke(new Action(()=>{

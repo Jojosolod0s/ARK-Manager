@@ -85,6 +85,7 @@ internal sealed class Cluster61 {
   return args.Replace(" -Port=7777 "," -Port="+n.Port+" ")+" -clusterid="+Id+" -ClusterDirOverride=\""+Data+"\" -NoTransferFromFiltering";
  }
  internal string Prepare(Server43 p,string args){
+  args=Launch644.Append(args,Launch644.Read(p));
   var ports=Ports612.Read(p,this);ports.Check(p,this);var n=Find(p);var ini=Rcon613.Ensure(p,ports.Rcon,Servers43.Catalog612());Auth(ini);if(n==null)return ports.Apply(args);
   foreach(var kv in Rules(n))Check(string.Equals(Ini.Read(ini,S,kv.Key),kv.Value,StringComparison.OrdinalIgnoreCase),"Cambió "+kv.Key+". Guarda el clúster de nuevo.");
   var net=IPGlobalProperties.GetIPGlobalProperties();
@@ -119,7 +120,7 @@ internal sealed class Cluster61 {
    Check(Net50.Address(p)==""||!Net50.Address(p).Equals(Net50.Address(src),StringComparison.OrdinalIgnoreCase),"Revisa las dos direcciones Playit. Deben ser diferentes.");
    var exclusive=Core.Get(Core.Read(Path.Combine(folder,"Panel.ini")),"UI","Exclusive")=="True";
    if(exclusive)Check(Ini.Rows(Core.Read(Path.Combine(Path.GetDirectoryName(p.Exe),"PlayersExclusiveJoinList.txt"))).Any(s=>Manager.IsEos(s.Trim())),"Lista exclusiva vacía.");
-   var args=Manager.StartArgs42(Get("Map"),name,Get("Slots"),Get("Mods"),exclusive?" -exclusivejoin":"",Manager.SteamOnly42(meta));
+   var args=Manager.StartArgs42(Get("Map"),name,Get("Slots"),Get("Mods"),exclusive?" -exclusivejoin":"",Manager.SteamOnly42(meta),Manager.Battle643(meta));
    args=Prepare(p,args);
    using var proc=Feed54.Launch(p.Exe,Feed54.Args(args,true),Path.Combine(folder,"Consolas"),0,true);
    Mark(p,proc);

@@ -79,6 +79,7 @@ class Tests{
  try{
  Storage532.Base=dir61;Storage532.Init();
  var pair=new[]{new Server43("Isla",Path.Combine(dir61,"A")),new Server43("Arena",Path.Combine(dir61,"B"))};
+ Assert(Launch644.FileFor(pair[0])!=Launch644.FileFor(pair[1]),"Parámetros separados por servidor");
  var group=new Cluster61();var original="[ServerSettings]\r\nRCONEnabled=True\r\nRCONPort=28000\r\nServerAdminPassword=prueba\r\nPreventDownloadItems=False\r\n";
  foreach(var server in pair){
  Core.Write(server.Exe,"");Core.Write(Path.Combine(server.Saved,"Manager2.ini"),"[ASA]");Core.Write(Cluster61.Config(server),original);
@@ -164,7 +165,7 @@ class Tests{
  Assert(denied614&&seen614.Result==-1,"Bloqueo antes de enviar contraseña o DoExit");
  if(OperatingSystem.IsWindows())Assert(owner614,"Identificar PID real en Windows");
  }finally{probe614.Stop();}
- Assert(!Update60.Newer("v6.4.2")&&!Update60.Newer("v6.3.2")&&!Update60.Newer("v6.3.1")&&!Update60.Newer("v6.3")&&!Update60.Newer("v6.2.4")&&!Update60.Newer("v6.2.3")&&!Update60.Newer("v6.2.2")&&!Update60.Newer("v6.2.1")&&!Update60.Newer("v6.2")&&!Update60.Newer("v6.1.5")&&!Update60.Newer("v6.1.4")&&!Update60.Newer("v6.1.3")&&!Update60.Newer("v6.1.2")&&!Update60.Newer("v6.1.1")&&!Update60.Newer("v6.1")&&!Update60.Newer("v6.1.0")&&Update60.Newer("v6.4.3"),"Actualizador 6.1");
+ Assert(!Update60.Newer("v6.4.4")&&!Update60.Newer("v6.4.2")&&!Update60.Newer("v6.3.2")&&!Update60.Newer("v6.3.1")&&!Update60.Newer("v6.3")&&!Update60.Newer("v6.2.4")&&!Update60.Newer("v6.2.3")&&!Update60.Newer("v6.2.2")&&!Update60.Newer("v6.2.1")&&!Update60.Newer("v6.2")&&!Update60.Newer("v6.1.5")&&!Update60.Newer("v6.1.4")&&!Update60.Newer("v6.1.3")&&!Update60.Newer("v6.1.2")&&!Update60.Newer("v6.1.1")&&!Update60.Newer("v6.1")&&!Update60.Newer("v6.1.0")&&Update60.Newer("v6.4.5"),"Actualizador 6.1");
  var base612=new Ports612(7777,27020);
  var free612=Ports612.Suggest(new[]{base612});
  Assert(free612.Udp==7779&&free612.Rcon==27021,"Sugerir segundo mapa independiente");
@@ -357,7 +358,7 @@ class Tests{
  Assert(Session602.Clean(dir602,today602)==1&&File.Exists(recent602)&&Session602.Clean(dir602,today602)==0,"Respetar plazo de siete días y limpieza repetida");
  }finally{if(Directory.Exists(dir602))Directory.Delete(dir602,true);}
  Assert(Update60.Default=="Jojosolod0s/ARK-Manager"&&Update60.Valid(Update60.Default),"Repositorio predeterminado 6.0.1");
- Assert(!Update60.Newer("v6.0.1")&&!Update60.Newer("v6.0.1.0")&&!Update60.Newer("v6.0.2")&&!Update60.Newer("v6.0.3")&&Update60.Newer("v6.4.3"),"Comparación de versión inicial y siguiente");
+ Assert(!Update60.Newer("v6.0.1")&&!Update60.Newer("v6.0.1.0")&&!Update60.Newer("v6.0.2")&&!Update60.Newer("v6.0.3")&&Update60.Newer("v6.4.5"),"Comparación de versión inicial y siguiente");
  Assert(Update60.Snoozed("u/repo|v6.1|200","u/repo","v6.1",199)&&!Update60.Snoozed("u/repo|v6.1|200","u/repo","v6.1",200),"Vencimiento del aplazamiento");
  Assert(!Update60.Snoozed("u/repo|v6.1|200","u/repo","v6.2",199)&&!Update60.Snoozed("u/repo|v6.1|200","x/repo","v6.1",199),"Avisos independientes por versión y repositorio");
  Assert(Update60.Notes("{\"body\":\"Mejoras de estabilidad\"}")=="Mejoras de estabilidad"&&Update60.Notes("{}").Length>0,"Notas de versión opcionales");
@@ -368,10 +369,10 @@ class Tests{
  }finally{File.Delete(f601);}
  Assert(Update60.Valid("equipo/ark-panel")&&!Update60.Valid("repo/../mal")&&!Update60.Valid("https://github.com/a/b"),"Validación del repositorio");
  Assert(!Update60.Newer("v6.0")&&!Update60.Newer("6.0.0")&&!Update60.Newer("5.9.5"),"No ofrecer regresión ni actualización idéntica");
- Assert(Update60.Newer("6.4.3")&&Update60.Newer("v6.10"),"Detectar una versión posterior");
- var json60="{\"tag_name\":\"v6.4.3\",\"assets\":[{\"name\":\"ARKManager_Setup_6.4.3.exe\",\"digest\":\"sha256:"+new string('b',64)+"\"}]}";
- Assert(Update60.Read(json60).name=="ARKManager_Setup_6.4.3.exe","Seleccionar el instalador de la versión indicada");
- Assert(Update60.Read(json60.Replace("sha256:","")).name==""&&Update60.Read(json60.Replace("_6.4.3","_6.4")).name=="","No descargar un instalador sin digest o de otra versión");
+ Assert(Update60.Newer("6.4.5")&&Update60.Newer("v6.10"),"Detectar una versión posterior");
+ var json60="{\"tag_name\":\"v6.4.5\",\"assets\":[{\"name\":\"ARKManager_Setup_6.4.5.exe\",\"digest\":\"sha256:"+new string('b',64)+"\"}]}";
+ Assert(Update60.Read(json60).name=="ARKManager_Setup_6.4.5.exe","Seleccionar el instalador de la versión indicada");
+ Assert(Update60.Read(json60.Replace("sha256:","")).name==""&&Update60.Read(json60.Replace("_6.4.5","_6.4")).name=="","No descargar un instalador sin digest o de otra versión");
  bool bad60=false;try{Update60.Newer("6.1/extra");}catch(IOException){bad60=true;}Assert(bad60,"Rechazar etiquetas inválidas");
  var work595=Path.Combine(Path.GetTempPath(),Guid.NewGuid().ToString("N"));
  try{
@@ -565,6 +566,16 @@ class Tests{
 
  Assert(!Manager.SteamOnly42("[ASA]\nMap=TheIsland_WP"),"mantener compatibilidad con 4.2");
  var dataPC=Manager.Metadata42("TheIsland_WP",4,"935408,1143315","935408,-123,1143315",true);
+ Assert(Manager.Battle643("[ASA]\nSlots=4")&&Manager.Battle643("[ASA]\nBattlEye=bad"),"BattlEye activo por defecto y ante valores inválidos");
+ Assert(Launch644.Append("base","  ")=="base","Sin opciones adicionales");
+ Assert(Launch644.Append("base","-Uno\r\n-Dos=1.5")=="base -Uno -Dos=1.5","Argumentos en varias líneas");
+ foreach(var bad644 in new[]{"-PORT=123","-NoBattlEye","-clusterid=x","-mods=1","-Log","-test -TEST=2","-password=test","-x=1?Port=123","-a & echo","-rconport=2"}){
+ bool denied=false;try{Launch644.Normalize(bad644);}catch(IOException){denied=true;}Assert(denied,"Rechazar argumentos "+bad644);}
+ var off643=Manager.Metadata42("TheIsland_WP",4,"12","12",true,false);
+ Assert(!Manager.Battle643(off643)&&Manager.Battle643(dataPC),"BattlEye independiente entre mapas");
+ var cmd643=Manager.StartArgs42("TheIsland_WP","Prueba","4","12"," -exclusivejoin",true,Manager.Battle643(off643));
+ Assert(cmd643.Split(" -NoBattlEye").Length==2&&cmd643.Contains(" -ServerPlatform=PC -exclusivejoin -mods=12"),"BattlEye desactivado conserva mods y plataforma");
+ Assert(!Manager.StartArgs42("TheIsland_WP","Prueba","4","","",false,true).Contains("-NoBattlEye"),"Reactivar BattlEye retira parámetro");
  Assert(Manager.SteamOnly42(dataPC),"guardar Solo PC");
  Assert(Core.Get(dataPC,"ASA","Order41")=="935408,-123,1143315","orden y pausas intactos");
  string launchPC=Manager.StartArgs42("TheIsland_WP","Prueba", "4",Core.Get(dataPC,"ASA","Mods")," -exclusivejoin",Manager.SteamOnly42(dataPC));

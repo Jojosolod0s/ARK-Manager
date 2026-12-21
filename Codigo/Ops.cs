@@ -73,10 +73,10 @@ partial class Manager {
  Require(!Cluster61.Multiple(),"Mantenimiento omitido durante el viaje entre mapas.");
  using(var p=Ark())Require(p!=null&&p.Id==id,"Cambió el proceso.");
  if(protect42)Require(Empty42(await Rpc("ListPlayers")),"No se confirmó que el servidor esté vacío. Se omite el reinicio.");}
- internal static string StartArgs42(string m,string n,string slots,string ids,string exclusive,bool pc){
+ internal static string StartArgs42(string m,string n,string slots,string ids,string exclusive,bool pc,bool battle=true){
  Require(Regex.IsMatch(m,@"\A[A-Za-z0-9_]{1,80}\z")&&Regex.IsMatch(n,@"\A[\p{L}0-9 _.-]{1,64}\z")&&Num42(slots,1,100,0)>0&&Regex.IsMatch(ids,@"\A(?:[0-9]+(?:,[0-9]+)*)?\z"),"Revisa el mapa, nombre, plazas y mods guardados.");
- return "\""+m+"?listen?SessionName="+n+"\" -Port=7777 -WinLiveMaxPlayers="+slots+" -log"+(pc?" -ServerPlatform=PC":"")+exclusive+(ids==""?"":" -mods="+ids);}
- string Args42(){Require(File.Exists(cfg)&&File.Exists(meta)&&File.Exists(exe),"Faltan archivos del servidor.");return StartArgs42(Meta("Map"),Core.Get(Core.Read(cfg),"SessionSettings","SessionName"),Meta("Slots"),Meta("Mods"),ExclusiveFlag(),SteamOnly42(Core.Read(meta)));}
+ return "\""+m+"?listen?SessionName="+n+"\" -Port=7777 -WinLiveMaxPlayers="+slots+" -log"+(battle?"":" -NoBattlEye")+(pc?" -ServerPlatform=PC":"")+exclusive+(ids==""?"":" -mods="+ids);}
+ string Args42(){Require(File.Exists(cfg)&&File.Exists(meta)&&File.Exists(exe),"Faltan archivos del servidor.");return StartArgs42(Meta("Map"),Core.Get(Core.Read(cfg),"SessionSettings","SessionName"),Meta("Slots"),Meta("Mods"),ExclusiveFlag(),SteamOnly42(Core.Read(meta)),Battle643(Core.Read(meta)));}
  void Launch42(){
  Idle();string args=Args42();Require(!Udp(),"UDP "+GamePort61+" ocupado.");Run(exe,args).Dispose();Note("Inicio automático solicitado con los datos guardados.");}
  async Task Maintain42(){
