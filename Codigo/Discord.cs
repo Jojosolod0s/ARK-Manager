@@ -22,7 +22,7 @@ partial class Manager {
  Dictionary<string,string> namesD=new Dictionary<string,string>();
  DateTime startedD,lastPlayersD,nextD;
  int stateD=-1,epochD;
- class PendingD{internal string body;internal bool card,test;}
+ class PendingD{internal int kind;internal string body;internal bool card,test;}
  readonly List<PendingD> sendD=new List<PendingD>();
  void ReadDiscord(string data){
  enabledD=Core.Get(data,"Discord","Events",Core.Get(data,"Ops","Hook")==""?defaultsD:"1100111111");
@@ -47,7 +47,7 @@ partial class Manager {
  internal static string EmbedD(int index,string desc,string role,bool board){
  bool ping=!board&&index==2&&SnowD(role);
  string marker=new[]{"🔴","🟡","🟢","🟠","🔴","🟢","🔵","🟠","💾","📦","✅"}[index];
- return "{\"content\":"+QuoteD(ping?"<@&"+role+">":"")+",\"allowed_mentions\":{\"parse\":[],\"roles\":["+(ping?QuoteD(role):"")+"]},\"embeds\":[{\"title\":"+QuoteD(marker+"  ARK Survival Ascended  ·  "+choicesD[index])+",\"description\":"+QuoteD(desc)+",\"color\":"+colorsD[index]+",\"footer\":{\"text\":"+QuoteD(board?"ARK Manager 6.4.4 • Última lectura • Si pasan 2 min, comprueba el panel":"ARK Manager 6.4.4")+"},\"timestamp\":\""+DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ",System.Globalization.CultureInfo.InvariantCulture)+"\"}]}";}
+ return "{\"content\":"+QuoteD(ping?"<@&"+role+">":"")+",\"allowed_mentions\":{\"parse\":[],\"roles\":["+(ping?QuoteD(role):"")+"]},\"embeds\":[{\"title\":"+QuoteD(marker+"  ARK Survival Ascended  ·  "+choicesD[index])+",\"description\":"+QuoteD(desc)+",\"color\":"+colorsD[index]+",\"footer\":{\"text\":"+QuoteD(board?"ARK Manager 6.4.5 • Última lectura • Si pasan 2 min, comprueba el panel":"ARK Manager 6.4.5")+"},\"timestamp\":\""+DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ",System.Globalization.CultureInfo.InvariantCulture)+"\"}]}";}
  internal static string Link641(string endpoint,bool global,bool local,bool ready){
  if(!global||!local||!ready||JoinTextD(endpoint,true)=="")return "";
  string host=endpoint.Split(':')[0].ToLowerInvariant().TrimEnd('.');
@@ -93,13 +93,13 @@ partial class Manager {
  try{EnqueueD(EmbedD(stateD,InfoD(stateD,true),"",true),true,false);}catch{LogD("No se pudo preparar el estado.");}}
  void EventD(int i,string detail){if(Servers43.Mode62==1&&i!=10)return;
  if(!ValidHook42(hook42)||stopD||(i<10&&enabledD[i]!='1'))return;
- try{EnqueueD(EmbedD(i,Name52+" · "+(i<5?InfoD(i):detail==""?choicesD[i]:detail),roleD,false),false,i==10);}catch{LogD("No se pudo preparar el aviso.");}}
+ try{EnqueueD(EmbedD(i,Name52+" · "+(i<5?InfoD(i):detail==""?choicesD[i]:detail),roleD,false),false,i==10,i);}catch{LogD("No se pudo preparar el aviso.");}}
  void LogD(string text){
  if(IsDisposed)return;Note("Discord · "+text);if(op42!=null&&!op42.IsDisposed)line42.Text="Discord · "+text;}
- void EnqueueD(string body,bool card,bool test){
+ void EnqueueD(string body,bool card,bool test,int kind=-1){
  if(card)sendD.RemoveAll(x=>x.card);
  if(sendD.Count>=24){LogD("Cola llena. Se omitió un aviso.");return;}
- sendD.Add(new PendingD{body=body,card=card,test=test});DrainD();}
+ sendD.Add(new PendingD{kind=kind,body=body,card=card,test=test});DrainD();}
  string IdPathD(string url){
  using(var h=SHA256.Create())return Path.Combine(local41,"Estado-"+BitConverter.ToString(h.ComputeHash(Encoding.UTF8.GetBytes(url.Split('/')[5]))).Replace("-","").Substring(0,24)+".txt");}
  internal static string EndpointD(string hook,string id){
@@ -135,7 +135,7 @@ partial class Manager {
  if(ServicePointManager.SecurityProtocol!=SecurityProtocolType.SystemDefault&&(ServicePointManager.SecurityProtocol&SecurityProtocolType.Tls12)==0)
  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
  var req=(HttpWebRequest)WebRequest.Create(EndpointD(url,id));req.Method=id==""?"POST":"PATCH";
- req.ContentType="application/json; charset=utf-8";req.AllowAutoRedirect=false;req.Timeout=req.ReadWriteTimeout=15000;req.UserAgent="ARKManager/6.4.4";
+ req.ContentType="application/json; charset=utf-8";req.AllowAutoRedirect=false;req.Timeout=req.ReadWriteTimeout=15000;req.UserAgent="ARKManager/6.4.5";
  req.AutomaticDecompression=DecompressionMethods.GZip|DecompressionMethods.Deflate;
  req.ServicePoint.Expect100Continue=false;
  byte[] bytes=Encoding.UTF8.GetBytes(body);req.ContentLength=bytes.Length;
@@ -151,7 +151,11 @@ partial class Manager {
  if(item.card&&cardFileD==""){var file=IdPathD(url);string previous=Core.Read(file).Trim();Require(previous==""||SnowD(previous),"ID guardado inválido.");cardFileD=file;messageD=previous;}
  for(int tries=0;tries<3;tries++){
  string id=item.card?messageD:"";
+ var ttl=Expiry645.Delay(local41,item.kind,item.card,item.test);
  var reply=await Task.Run(()=>RequestD(url,id,item.body));
+ if(ttl>0&&reply.status==200&&SnowD(reply.result.id)){
+  try{Queue645(local41,url,reply.result.id,ttl);}catch{LogD("No se pudo programar el borrado del aviso.");}
+ }
  if(IsDisposed||epoch!=epochD)break;
  if(reply.status==429){if(tries==2){LogD("HTTP 429 · Espera antes de probar de nuevo.");break;}int ms=(int)(Math.Min(300,Math.Max(1,reply.result.retry_after))*1000)+300;
  LogD("Límite de frecuencia. Esperando para reintentar.");await Task.Delay(ms);if(IsDisposed||epoch!=epochD)break;continue;}
@@ -171,7 +175,7 @@ partial class Manager {
  return Core.Set(data,"Panel","Address",address);}
  void IntegrationD(){
  L("Discord",20,12,310,16,34).ForeColor=accent;
- L("Avisos individuales",479,13,395,14,34);
+ L("Avisos individuales",479,13,194,14,34);B("Borrado automático",684,7,193,EditExpiry645);
  var hook=Field("URL del webhook · vacía para desconectar",20,55,424);hook.UseSystemPasswordChar=true;hook.Text=hook42;
  var board=Check("Un mensaje de estado · actualizar cada 30 s",20,116,440);board.Checked=boardD||Core.Get(Core.Read(store42),"Discord","Board","")==""&&hook42=="";
  var roster=Check("Mostrar jugadores conectados en el estado",20,147,445);

@@ -38,7 +38,7 @@ internal sealed record Map642(string Map,string Name,string State,bool Live,bool
   }
   return JsonSerializer.Serialize(new{allowed_mentions=new{parse=Array.Empty<string>()},embeds=new[]{new{
    title="🌐 ARK Survival Ascended",description=text,color,
-   footer=new{text="ARK Manager 6.4.4 · Cada 30 s · Última actualización"},
+   footer=new{text="ARK Manager 6.4.5 · Cada 30 s · Última actualización"},
    timestamp=DateTime.UtcNow.ToString("O")
   }}});
  }

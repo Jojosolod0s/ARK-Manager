@@ -51,7 +51,7 @@ partial class Servers43 {
  BackColor=Color.FromArgb(36,37,42);DoubleBuffered=true;
  list=new ListBox{Visible=false};Controls.Add(list);list.SelectedIndexChanged+=(a,e)=>{if(!building)Display();};
  side=Area(this,0,0,188,Height,navy);Txt(side,"ARK Manager",16,12,168,36,15,Color.White);
- Txt(side,"Centro de control   /   6.4.4",17,48,164,25,9,mint);
+ Txt(side,"Centro de control   /   6.4.5",17,48,164,25,9,mint);
  Txt(side,"ADMINISTRACIÓN",16,88,160,23,8,dim);
  Btn(side,"Gestión de servidores",10,118,168,()=>{rows=false;Display();}).ForeColor=mint;
  enter=Btn(side,"Resumen del servidor",10,159,168,()=>Open(false));

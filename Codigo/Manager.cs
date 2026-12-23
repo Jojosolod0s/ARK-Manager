@@ -40,7 +40,7 @@ partial class Manager:Form{
  string[] defaults={"1","1","1","1","","15","1","1","1","1"};
  bool busy,polling;int pid,cycles,minutes;DateTime last,next;double used;string playPath;bool enablePlay;
  static void Require(bool ok,string msg){if(!ok)throw new Exception(msg);}
- static bool Ask(string s){return MessageBox.Show(s,"ARK Manager 6.4.4",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;}
+ static bool Ask(string s){return MessageBox.Show(s,"ARK Manager 6.4.5",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)==DialogResult.Yes;}
  void Note(string s){if(!s.StartsWith("Ajustes leídos"))Shell52.Notify55(profile.Name+" · "+s);foot.Text=s;events.Text=DateTime.Now.ToString("HH:mm:ss")+"   "+s+Environment.NewLine+events.Text.Substring(0,Math.Min(events.Text.Length,4200));}
  void Fail(Exception e){Note(e.Message);MessageBox.Show(e.Message,"ARK Manager",MessageBoxButtons.OK,MessageBoxIcon.Warning);}
  T Put<T>(T c,int x,int y,int w,int h,Control parent=null)where T:Control{
@@ -67,9 +67,9 @@ partial class Manager:Form{
  L(title,x,124,162);var a=L("—",x,151,170,18,48);a.ForeColor=accent;return a;}
  ToolTip hints=new ToolTip{InitialDelay=300,AutoPopDelay=15000};
  void Ui(){
- Text="ARK Manager 6.4.4   /   "+profile.Name+"   /   "+root;BackColor=bg;ForeColor=Color.White;Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.None;
+ Text="ARK Manager 6.4.5   /   "+profile.Name+"   /   "+root;BackColor=bg;ForeColor=Color.White;Font=new Font("Segoe UI",10);AutoScaleMode=AutoScaleMode.None;
  ClientSize=new Size(954,672);AutoScroll=true;AutoScrollMinSize=ClientSize;StartPosition=FormStartPosition.CenterScreen;
- nav=Put(new Panel(),0,0,180,630,this);L("ARK",23,14,150,22,44,nav).ForeColor=accent;L("SERVER    /    6.4.4",25,60,150,9,22,nav);
+ nav=Put(new Panel(),0,0,180,630,this);L("ARK",23,14,150,22,44,nav).ForeColor=accent;L("SERVER    /    6.4.5",25,60,150,9,22,nav);
  status=L("",187,15,355,9,32,this);status.ForeColor=accent;content=Put(new Panel(),184,52,754,556,this);
  foot=L("",194,617,736,10,48,this);B("Editor INI",12,544,155,OpenEditor,true,nav);B("Herramientas",12,586,155,()=>OpenHub(0),false,nav);B("Servidores",546,7,121,SelectServer,false,this);B("Operaciones",675,7,140,Open42,true,this);B("Carpeta",825,7,110,()=>Server43.Explore(root),false,this);
  Page("Resumen","");
@@ -396,5 +396,5 @@ partial class Manager:Form{
  FormClosed+=(o,e)=>hints.Dispose();LoadPrefs();LoadSettings();Init42();ShowPage(firstPage);Shown+=(o,e)=>Tick();
  var timer=new Timer{Interval=2500};timer.Tick+=(o,e)=>Tick();timer.Start();
  FormClosing+=(o,e)=>{if(!busy&&(editGoal||signature!=Signature())&&!Ask("¿Cerrar con cambios del panel sin guardar?")){e.Cancel=true;return;}if(busy){e.Cancel=true;Note("Espera a que termine la operación.");}else if(!SwitchRequested&&!keep54&&Asa54()){e.Cancel=true;Close54();}else if(!SwitchRequested&&Asa54()&&!Ask("ASA y Playit seguirán activos. Las automatizaciones se pausarán. ¿Cerrar el panel?"))e.Cancel=true;else {timer.Stop();timer.Dispose();epochD++;sendD.Clear();Close41();}};}
- [STAThread]static void Main(){if(Environment.GetCommandLineArgs().Skip(1).SequenceEqual(new[]{"--lector54"})){Feed54.Reader();return;}try{bool created;using(var mutex=new System.Threading.Mutex(true,@"Local\ARKManager2D",out created)){if(!created){MessageBox.Show("ARK Manager 6.4.4 ya está abierto.");return;}Shell52.Start();}}catch(Exception e){Data595.Log(e);MessageBox.Show(e.Message);}}
+ [STAThread]static void Main(){if(Environment.GetCommandLineArgs().Skip(1).SequenceEqual(new[]{"--lector54"})){Feed54.Reader();return;}try{bool created;using(var mutex=new System.Threading.Mutex(true,@"Local\ARKManager2D",out created)){if(!created){MessageBox.Show("ARK Manager 6.4.5 ya está abierto.");return;}Shell52.Start();}}catch(Exception e){Data595.Log(e);MessageBox.Show(e.Message);}}
 }

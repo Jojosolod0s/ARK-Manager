@@ -10,12 +10,12 @@ internal static partial class Data595{
  internal static bool Prepare60(){
  if(!Installed60||Ready(Target))return true;
  if(Directory.Exists(Target)||File.Exists(Target))throw new IOException("Hay datos sin confirmar en "+Target+". No se reemplazaron. Revisa la carpeta.");
- var choice=MessageBox.Show("¿Importar Panel41 y Copias desde una versión portátil?\n\nSí    Elige la carpeta del administrador anterior. Se conservará el original.\nNo    Empieza con preferencias nuevas y conserva el catálogo existente.\nCancelar    Decide en el siguiente inicio.","ARK Manager 6.4.4 · Primer inicio",MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.Cancel);
+ var choice=MessageBox.Show("¿Importar Panel41 y Copias desde una versión portátil?\n\nSí    Elige la carpeta del administrador anterior. Se conservará el original.\nNo    Empieza con preferencias nuevas y conserva el catálogo existente.\nCancelar    Decide en el siguiente inicio.","ARK Manager 6.4.5 · Primer inicio",MessageBoxButton.YesNoCancel,MessageBoxImage.Question,MessageBoxResult.Cancel);
  if(choice==MessageBoxResult.Cancel)return false;
  Directory.CreateDirectory(Local);
  if(choice==MessageBoxResult.No){
  var stage=Target+".tmp-"+Guid.NewGuid().ToString("N");
- try{Directory.CreateDirectory(Path.Combine(stage,"Panel41"));Directory.CreateDirectory(Path.Combine(stage,"Copias"));File.WriteAllText(Path.Combine(stage,"Listo595.txt"),"6.4.4");Directory.Move(stage,Target);}finally{if(Directory.Exists(stage))Directory.Delete(stage,true);}
+ try{Directory.CreateDirectory(Path.Combine(stage,"Panel41"));Directory.CreateDirectory(Path.Combine(stage,"Copias"));File.WriteAllText(Path.Combine(stage,"Listo595.txt"),"6.4.5");Directory.Move(stage,Target);}finally{if(Directory.Exists(stage))Directory.Delete(stage,true);}
  return true;}
  var dialog=new Microsoft.Win32.OpenFolderDialog{Title="Elige la carpeta que contiene Panel41 y Copias"};
  if(dialog.ShowDialog()!=true)return false;
@@ -24,7 +24,7 @@ internal static partial class Data595{
  var info=new TextBlock{Text="Comprobando espacio…",Margin=new Thickness(12)};
  var bar=new ProgressBar{IsIndeterminate=true,Height=6,Margin=new Thickness(12)};
  var stop=new Button{Content="Cancelar",Margin=new Thickness(12),Height=32};
- var win=new Window{Title="ARK Manager 6.4.4 · Importar datos",Width=475,Height=190,WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.NoResize,Content=Col(info,bar,stop)};
+ var win=new Window{Title="ARK Manager 6.4.5 · Importar datos",Width=475,Height=190,WindowStartupLocation=WindowStartupLocation.CenterScreen,ResizeMode=ResizeMode.NoResize,Content=Col(info,bar,stop)};
  bool done=false,success=false;
  using var cancel=new CancellationTokenSource();
  stop.Click+=(s,e)=>cancel.Cancel();

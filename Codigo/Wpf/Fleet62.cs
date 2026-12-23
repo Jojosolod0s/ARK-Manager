@@ -68,6 +68,7 @@ partial class Servers43 {
  }
  internal void Init62(){
   Main62=this;
+  Start645();
   var timer=new DispatcherTimer{Interval=TimeSpan.FromSeconds(3)};
   void Scan(){
    if(copying||IsDisposed)return;

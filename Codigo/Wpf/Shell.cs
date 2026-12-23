@@ -19,7 +19,7 @@ static partial class Shell52{
  static bool ending;
  internal static void Start(){
  if(!Data595.Prepare60())return;Data595.Init();Look55.Load();var app=new Application();app.DispatcherUnhandledException+=(o,e)=>Data595.Log(e.Exception);
- win=new Window{Title="ARK Manager 6.4.4    /    Survival Ascended",Width=Math.Min(1320,SystemParameters.WorkArea.Width),Height=Math.Min(840,SystemParameters.WorkArea.Height),MinWidth=820,MinHeight=540,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=Ink("#24252A"),Content=host};
+ win=new Window{Title="ARK Manager 6.4.5    /    Survival Ascended",Width=Math.Min(1320,SystemParameters.WorkArea.Width),Height=Math.Min(840,SystemParameters.WorkArea.Height),MinWidth=820,MinHeight=540,WindowStartupLocation=WindowStartupLocation.CenterScreen,Background=Ink("#24252A"),Content=host};
  Chrome();
  win.Closing+=(s,e)=>{if(ending)return;e.Cancel=true;win.Dispatcher.BeginInvoke(new Action(Request603));};
  win.StateChanged+=(s,e)=>{if(win.WindowState==WindowState.Minimized&&tray58.Visible&&stack.Any(p=>p.model is Manager m&&m.Hide52))win.Hide();};

@@ -4,7 +4,9 @@ Panel de escritorio en español para administrar servidores dedicados de ARK Sur
 
 [Descargar la última versión](https://github.com/Jojosolod0s/ARK-Manager/releases/latest) · [Informar de un problema](https://github.com/Jojosolod0s/ARK-Manager/issues) · [Contribuir](CONTRIBUTING.md)
 
-[Novedades de la versión 6.4.4](docs/Version-6.4.4.md)
+[Novedades de la versión 6.4.5](docs/Version-6.4.5.md)
+
+Activa **Discord Rich Presence** desde el engranaje. En **Operaciones → Integraciones → Borrado automático** puedes elegir cuánto tiempo conservar cada aviso individual por servidor. Ambas opciones vienen desactivadas. [Historial de la 6.4.4](docs/Version-6.4.4.md).
 
 En **Servidor** puedes cambiar BattlEye por mapa y abrir **Parámetros de lanzamiento** para revisar el comando, copiarlo y guardar opciones adicionales. [Historial de la 6.4.2](docs/Version-6.4.2.md).
 
@@ -55,9 +57,9 @@ Copy-Item .\Publicacion\ARKManager.exe .\ARKManager.exe
 .\Reconstruir_instalador.cmd
 ```
 
-Se genera `ARKManager_Setup_6.4.4.exe`. El código del asistente y del desinstalador está en `Instalador/Setup.cs`. No se incluye firma digital.
+Se genera `ARKManager_Setup_6.4.5.exe`. El código del asistente y del desinstalador está en `Instalador/Setup.cs`. No se incluye firma digital.
 
-## Edición pública 6.4.4
+## Edición pública 6.4.5
 
 Esta edición reemplaza las capturas promocionales de los mapas por fondos de colores. El repositorio de actualizaciones está fijado en `Jojosolod0s/ARK-Manager`. Si mantienes una variante independiente, revisa `Codigo/Wpf/Auto601.cs` y el mecanismo de actualización antes de distribuirla.
 

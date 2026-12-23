@@ -24,7 +24,7 @@ internal static partial class Data595{
  internal static void Log(Exception e){
  try{Directory.CreateDirectory(Local);string f=Path.Combine(Local,"Errores595.log");
  if(File.Exists(f)&&new FileInfo(f).Length>524288)File.Move(f,f+".prev",true);
- File.AppendAllText(f,DateTime.UtcNow.ToString("O")+"  6.4.4  "+e.GetType().Name+" "+e.HResult+" "+e.TargetSite?.DeclaringType?.Name+"."+e.TargetSite?.Name+Environment.NewLine);
+ File.AppendAllText(f,DateTime.UtcNow.ToString("O")+"  6.4.5  "+e.GetType().Name+" "+e.HResult+" "+e.TargetSite?.DeclaringType?.Name+"."+e.TargetSite?.Name+Environment.NewLine);
  }catch{}}
  static IEnumerable<string> Walk(string path,List<string> empty=null){
  empty?.Add(path);

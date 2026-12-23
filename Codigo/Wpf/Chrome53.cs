@@ -26,7 +26,7 @@ static partial class Shell52{
  Btn("\uE921","Minimizar",Min546);
  var max=Btn("\uE922","Maximizar",()=>{if(win.WindowState==WindowState.Maximized)SystemCommands.RestoreWindow(win);else SystemCommands.MaximizeWindow(win);});
  var close=Btn("\uE8BB","Cerrar ARK Manager",Request603);close.MouseEnter+=(o,e)=>close.Background=Ink("#BD354A");close.MouseLeave+=(o,e)=>close.Background=Brushes.Transparent;
- var brand=Row(new Image{Source=win.Icon??System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/ARKManager;component/Art/brand.ico")),Width=23,Height=23,Margin=new Thickness(16,0,6,0)},Txt51("ARK Manager",14,pale,true),Txt51("ASA",12,cyan,true),Txt51("v6.4.4",12,muted),session55);
+ var brand=Row(new Image{Source=win.Icon??System.Windows.Media.Imaging.BitmapFrame.Create(new Uri("pack://application:,,,/ARKManager;component/Art/brand.ico")),Width=23,Height=23,Margin=new Thickness(16,0,6,0)},Txt51("ARK Manager",14,pale,true),Txt51("ASA",12,cyan,true),Txt51("v6.4.5",12,muted),session55);
  Selector62(brand);session55.MaxWidth=110;Status545(head);head.Children.Add(brand);
  var space=new Grid{Background=Ink("#24252A"),ClipToBounds=true};frame.Children.Add(space);space.Children.Add(host);
  toast55=new StackPanel{VerticalAlignment=VerticalAlignment.Bottom,HorizontalAlignment=HorizontalAlignment.Right,Margin=new Thickness(18),IsHitTestVisible=false};space.Children.Add(toast55);

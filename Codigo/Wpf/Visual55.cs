@@ -78,7 +78,7 @@ static class Look55{
  }
  color.TextChanged+=(o,e)=>Preview();selects[0].SelectionChanged+=(o,e)=>Preview();
  var reset=Act("Restaurar tema",()=>{color.Text="42C6FF";selects[0].SelectedIndex=0;});
- form.Children.Add(Row(mini,reset));Preview();
+ form.Children.Add(Row(mini,reset));form.Children.Add(Act("Discord Rich Presence",Presence645.Settings));Preview();
  var share=new CheckBox{Content="Permitir la misma clave de administrador en varios mapas",IsChecked=Rcon613.AllowShared,Margin=new Thickness(6)};
  form.Children.Add(share);var help615=Txt51("Conserva claves repetidas al iniciar. Para cambiarlas usa ServerAdminPassword en el editor INI. RCON mantiene puertos distintos.",12,muted);help615.TextWrapping=TextWrapping.Wrap;form.Children.Add(help615);
  bool saved=false,end=false;form.Children.Add(Row(Act("Cancelar",()=>end=true),Act("Guardar ajustes",()=>{

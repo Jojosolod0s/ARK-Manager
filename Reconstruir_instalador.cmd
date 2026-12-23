@@ -8,9 +8,9 @@ if not exist "Instalador\Setup.cs" goto fail
 set "FLAGS=/nologo /target:winexe /platform:x64 /optimize+ /win32icon:Codigo\ARKManager.ico /r:System.dll /r:System.Core.dll /r:Microsoft.CSharp.dll /r:System.Xml.dll /r:System.Xaml.dll /r:%FX%\WPF\PresentationCore.dll /r:%FX%\WPF\PresentationFramework.dll /r:%FX%\WPF\WindowsBase.dll"
 "%FX%\csc.exe" %FLAGS% /define:REMOVE /out:Instalador\Desinstalar.exe Instalador\Setup.cs
 if errorlevel 1 goto fail
-"%FX%\csc.exe" %FLAGS% /resource:ARKManager.exe,ARKManager.exe /resource:Instalador\Desinstalar.exe,Desinstalar.exe /out:ARKManager_Setup_6.4.4.exe Instalador\Setup.cs
+"%FX%\csc.exe" %FLAGS% /resource:ARKManager.exe,ARKManager.exe /resource:Instalador\Desinstalar.exe,Desinstalar.exe /out:ARKManager_Setup_6.4.5.exe Instalador\Setup.cs
 if errorlevel 1 goto fail
-echo Listo. ARKManager_Setup_6.4.4.exe
+echo Listo. ARKManager_Setup_6.4.5.exe
 pause
 exit /b 0
 :fail

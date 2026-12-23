@@ -49,7 +49,7 @@ partial class Editor:Form {
  public Editor(string a,string b,string root,Func<bool,Task<bool>> ready,Action guard){
  Icon=AppIcon42.MainIcon;
  stateFile=Path.Combine(root,"SeleccionPerfiles.ini");files=new[]{a,b};history=Path.Combine(root,"HistorialINI");profiles=Path.Combine(root,"Perfiles");prepare=ready;idle=guard;
- Text="ARK Manager 6.4.4    /    Configuración";Font=new Font("Segoe UI",10);ForeColor=Color.White;BackColor=bg;ClientSize=new Size(968,636);AutoScaleMode=AutoScaleMode.None;AutoScroll=true;AutoScrollMinSize=ClientSize;StartPosition=FormStartPosition.CenterParent;
+ Text="ARK Manager 6.4.5    /    Configuración";Font=new Font("Segoe UI",10);ForeColor=Color.White;BackColor=bg;ClientSize=new Size(968,636);AutoScaleMode=AutoScaleMode.None;AutoScroll=true;AutoScrollMinSize=ClientSize;StartPosition=FormStartPosition.CenterParent;
  L("CONFIGURACIÓN   /   ASA",19,13,302,32,13,this).ForeColor=mint;info=L("",326,16,627,31,10,this);
  Page("Ajustes",14,90);Page("Atributos",110,95);Page("Niveles",211,86);Page("Reglas",303,84);Page("Impronta",393,98);
  Page("GameUserSettings",497,150);Raw(0);Page("Game.ini",653,88);Raw(1);Page("Perfiles",747,89);Page("Revisión",842,112);
